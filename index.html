@@ -8,6 +8,8 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="description" content="質問から、飼っているペットを推理します。全108種・最大14問。">
 <title>あなたのペット、当てます</title>
+<link rel="preconnect" href="https://identitytoolkit.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://pet-guess-shared-default-rtdb.asia-southeast1.firebasedatabase.app" crossorigin>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ringo-games">
 <meta property="og:url" content="https://ringo-games.github.io/pet-guess/">
@@ -131,6 +133,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .stat-value b{font-family:var(--font-mono);font-size:24px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
 .stat-value b.stat-txt{font-family:var(--font-sans);font-size:20px;font-weight:800;letter-spacing:0}
 .stat-value i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
+.shared-plus{font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--accent);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .steps{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--line)}
 .steps li{display:flex;align-items:baseline;gap:14px;padding:11px 2px;border-bottom:1px solid var(--line)}
 .step-n{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;flex:none}
@@ -255,13 +258,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .seg-btn{min-height:44px;border:none;border-radius:8px;background:transparent;font:inherit;font-size:13.5px;font-weight:800;color:var(--muted);cursor:pointer}
 .seg-btn.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.10)}
 .seg-btn span{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.zukan-shared{display:flex;align-items:center;gap:7px;margin:8px 2px 0;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#FAFBFD;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.4}
+.zs-dot{width:6px;height:6px;border-radius:50%;background:var(--line-2);flex:none}
+.zukan-shared[data-state="ready"] .zs-dot{background:var(--accent)}
+.zukan-shared[data-state="ready"]{color:var(--ink-2);border-color:#D5DEF9;background:var(--accent-soft)}
+.zs-text{flex:1;min-width:0;overflow-wrap:anywhere}
+.zs-n{flex:none;font-family:var(--font-mono);font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums;white-space:nowrap}
 .zukan-body{flex:1;overflow-y:auto;min-height:120px;-webkit-overflow-scrolling:touch;padding:8px 2px 6px}
 .zukan-empty{margin:28px 8px;font-size:13.5px;line-height:1.8;color:var(--muted);font-weight:500;text-align:center}
 .learned-list{display:flex;flex-direction:column;gap:8px}
 .learned-card{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
 .learned-emoji{font-size:30px;line-height:1;flex:none}
 .learned-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.learned-name-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .learned-info strong{font-size:16px;font-weight:800;overflow-wrap:anywhere}
+.tag-shared{font-size:10px;font-weight:800;letter-spacing:.05em;color:var(--accent);background:var(--accent-soft);border:1px solid #C7D4FB;border-radius:5px;padding:1px 5px;line-height:1.5;flex:none}
+.learned-shared-mark{font-size:11px;font-weight:700;color:var(--muted);flex:none;white-space:nowrap}
 .learned-cat{font-size:11.5px;font-weight:600;color:var(--muted)}
 .learned-feats{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
 .mini-chip{font-size:11px;font-weight:600;background:#EEF0F4;color:var(--ink-2);border-radius:5px;padding:2px 7px}
@@ -310,7 +322,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <div class="stats" role="group" aria-label="ゲームの仕様">
       <div class="stat">
         <span class="stat-label">収録</span>
-        <span class="stat-value"><b id="fact-total">108</b><i>種</i></span>
+        <span class="stat-value"><b id="fact-total">108</b><span class="shared-plus" id="fact-shared-plus" hidden></span><i>種</i></span>
       </div>
       <div class="stat">
         <span class="stat-label">最大</span>
@@ -459,6 +471,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
     <div class="seg" role="tablist" aria-label="データベースの切り替え">
       <button class="seg-btn on" type="button" role="tab" aria-selected="true" data-tab="learned">学習リスト <span id="zukan-learned-n">0</span></button>
       <button class="seg-btn" type="button" role="tab" aria-selected="false" data-tab="all">収録 <span id="zukan-all-n">108</span></button>
+    </div>
+    <div class="zukan-shared" id="zukan-shared" data-state="connecting" hidden>
+      <span class="zs-dot" aria-hidden="true"></span>
+      <span class="zs-text" id="zukan-shared-text"></span>
+      <span class="zs-n" id="zukan-shared-n"></span>
     </div>
     <div class="zukan-body" id="zukan-body"></div>
     <div class="zukan-foot" id="zukan-foot"></div>
@@ -667,6 +684,10 @@ var PET_DEFS = [
   {id:'chameleon', name:'カメレオン', emoji:'🦎', cat:'レア・その他', ov:{called:0.1, walk:0.02, noct:0.25, pellet:0.4, sleep:0.7, fetch:0, cage:0.95, cuddle:0.15, noisy:0.05, rare:0.9, fur:0, water:0.1, fly:0, tiny:0.45, small:0.65, large:0.05, longhair:0, floppy:0, curl:0.75, multi:0.75, round:0.25, tank:0.85, cold:1, shell:0, scale:1, puff:0.1, glass:0.25, sand:0.1, whisker:0.05, tail:1}}
 ];
 
+/* 収録108種の名前（共有学習で収録済みと同名の登録を弾くため） */
+var BASE_NAME_SET = {};
+PET_DEFS.forEach(function(p){ BASE_NAME_SET[String(p.name).replace(/\s+/g, ' ').trim()] = true; });
+
 /* 学習画面の特徴チップ（質問ID → ラベル） */
 var FEATS = [
   ['fur','毛がふわふわ'], ['water','水の中で暮らす'], ['fly','空を飛べる'], ['tiny','片手に乗るほど小さい'],
@@ -685,38 +706,104 @@ function $(id){ return document.getElementById(id); }
 /*
    設計メモ（公開版・共有学習への拡張ポイント）：
    ・候補テーブル PET_DEFS ／ カテゴリ初期値 CAT_DEF ／ 質問 QDEF は純粋なデータ。
-   ・学習データの読み書きは saveLearned() と loadLearnedRecords() の2関数だけを通る。
-      他ユーザーとの共有学習（バックエンド/DB）に差し替えるときは、この2関数を
-      fetch("api/learned") などに置き換えるだけでよい（それ以外は localStorage に依存しない）。
-   ・保存形式（1件1キー・接頭辞 petguess_learned_v1_）：
-      {v:1, id, name, cat, emoji, feats:[質問ID...], ts}
+   ・学習データの読み書きは saveLearned() / loadLearnedRecords() / removeLearned() を通る。
+      端末内の保存は localStorage（1件1キー・接頭辞 petguess_learned_v1_）、
+      みんなの共有学習は Firebase Realtime Database の /learned（REST）に保存し、
+      loadLearnedRecords() が名前でマージして返す。
+   ・端末内の保存形式：{v:1, id, slug, name, cat, emoji, feats:[質問ID...], ts}
+      共有DBの保存形式（ルール一致）：{name, cat, emoji, feats, ts}
       ※ 個人情報は扱わない（ペットの名前・カテゴリ・特徴だけ）。
 */
 var LS_LEARN = 'petguess_learned_v1_';
 var LS_STATS = 'petguess_stats_v1';
+var LS_LAST_SUBMIT = 'petguess_last_submit_v1';
 
 function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
 function lsSet(k,v){ try { localStorage.setItem(k,v); return true; } catch(e){ return false; } }
 function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
 
-function slugFor(name){
-  var s = '';
-  try { s = encodeURIComponent(name).replace(/%/g,'').slice(0,48); } catch(e){}
-  return s || ('p' + Date.now());
+/* 名前の表記ゆれを整える（保存はNFC＋連続空白整理。NFKCは検査用のみ） */
+function cleanLearnName(raw){
+  var s = String(raw == null ? '' : raw);
+  try { s = s.normalize('NFC'); } catch(e){}
+  s = s.replace(/[\u0000-\u001f\u007f\u200B-\u200D\u2060\uFEFF]/g, '');
+  return s.replace(/\s+/g, ' ').trim();
 }
-function saveLearned(rec){ lsSet(LS_LEARN + slugFor(rec.name), JSON.stringify(rec)); }
+
+/* Firebase キーに使えない文字（. # $ [ ] /）を含まない、再現性のある UTF-8 hex の slug。
+   同じ名前なら必ず同じキーになり、!data.exists() による重複・上書き防止が自然に効く。 */
+function utf8Hex(s){
+  var bytes = [];
+  try {
+    if (typeof TextEncoder !== 'undefined') bytes = Array.prototype.slice.call(new TextEncoder().encode(s));
+  } catch(e){}
+  if (!bytes.length){
+    try {
+      var enc = unescape(encodeURIComponent(s));
+      for (var i=0;i<enc.length;i++) bytes.push(enc.charCodeAt(i));
+    } catch(e){}
+  }
+  var out = '';
+  for (var j=0;j<bytes.length;j++){
+    var h = bytes[j].toString(16);
+    out += (h.length < 2 ? '0' : '') + h;
+  }
+  return out;
+}
+function slugFor(name){
+  var h = utf8Hex(String(name == null ? '' : name));
+  return h ? h.slice(0, 144) : ('p' + Date.now().toString(36));
+}
+function saveLearned(rec){
+  rec.slug = slugFor(rec.name);
+  lsSet(LS_LEARN + rec.slug, JSON.stringify(rec));
+}
+
+/* localStorage と共有DB（SHARED.records）を名前でマージした学習レコード一覧 */
 function loadLearnedRecords(){
-  var out = [];
+  var byName = {}, order = [];
+  function add(src, from, slugHint){
+    if (!src || typeof src !== 'object') return;
+    if (typeof src.name !== 'string' || typeof src.cat !== 'string') return;
+    var name = cleanLearnName(src.name);
+    if (!name || !src.cat) return;
+    var slug = (from === 'shared' && slugHint) ? slugHint : slugFor(name);
+    var feats = Array.isArray(src.feats) ? src.feats : [];
+    var item = {
+      v: 1,
+      id: (typeof src.id === 'string' && src.id) ? src.id : ('s_' + slug),
+      slug: slug,
+      name: name,
+      cat: src.cat,
+      emoji: (typeof src.emoji === 'string' && src.emoji) ? src.emoji : (CAT_EMOJI[src.cat] || '🐾'),
+      feats: feats,
+      ts: (typeof src.ts === 'number' && isFinite(src.ts)) ? src.ts : 0,
+      local: from === 'local',
+      shared: from === 'shared'
+    };
+    var cur = byName[name];
+    if (!cur){ byName[name] = item; order.push(name); return; }
+    cur.local = cur.local || item.local;
+    cur.shared = cur.shared || item.shared;
+    if (item.ts > cur.ts){
+      cur.id = item.id; cur.slug = item.slug; cur.cat = item.cat;
+      cur.emoji = item.emoji; cur.feats = item.feats; cur.ts = item.ts;
+    }
+  }
   try {
     for (var i=0; i<localStorage.length; i++){
       var k = localStorage.key(i);
       if (!k || k.indexOf(LS_LEARN) !== 0) continue;
       try {
-        var rec = JSON.parse(localStorage.getItem(k));
-        if (rec && rec.name && rec.cat) out.push(rec);
+        var r = JSON.parse(localStorage.getItem(k));
+        if (r && r.name && r.cat) add(r, 'local', k.slice(LS_LEARN.length));
       } catch(e){}
     }
   } catch(e){}
+  for (var s in SHARED.records){
+    if (Object.prototype.hasOwnProperty.call(SHARED.records, s)) add(SHARED.records[s], 'shared', s);
+  }
+  var out = order.map(function(n){ return byName[n]; });
   out.sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
   return out;
 }
@@ -725,11 +812,26 @@ function learnedRecToPet(rec){
   (rec.feats || []).forEach(function(q){ if (QBYID[q]) t[q] = 1; });
   return {
     id: rec.id, name: rec.name, emoji: rec.emoji || CAT_EMOJI[rec.cat] || '🐾',
-    cat: rec.cat, learned: true, t: t, feats: rec.feats || [], ts: rec.ts || 0
+    cat: rec.cat, learned: true, shared: !!rec.shared, t: t, feats: rec.feats || [], ts: rec.ts || 0
   };
 }
 function loadLearnedPets(){ return loadLearnedRecords().map(learnedRecToPet); }
-function removeLearned(rec){ lsDel(LS_LEARN + slugFor(rec.name)); }
+function removeLearned(rec){
+  var target = cleanLearnName(rec && rec.name);
+  if (!target) return;
+  var del = [LS_LEARN + slugFor(target)];
+  try {
+    for (var i=0; i<localStorage.length; i++){
+      var k = localStorage.key(i);
+      if (!k || k.indexOf(LS_LEARN) !== 0) continue;
+      try {
+        var r = JSON.parse(localStorage.getItem(k));
+        if (r && cleanLearnName(r.name) === target) del.push(k);
+      } catch(e){}
+    }
+  } catch(e){}
+  del.forEach(function(key){ lsDel(key); });
+}
 
 function getStats(){
   try {
@@ -744,6 +846,258 @@ function bumpStats(field){
   s.last = Date.now();
   lsSet(LS_STATS, JSON.stringify(s));
   return s;
+}
+
+/* ============================================================
+   3.5 共有学習（Firebase 匿名認証 + Realtime Database REST）
+   ------------------------------------------------------------
+   ・外部CDNを読み込まず、REST だけで匿名サインイン → /learned 読み書き。
+   ・オフライン・失敗時は SHARED.status='error' のまま localStorage だけで動作。
+   ・書き込みは新規キーのみ（ルール !data.exists()）。名前→UTF-8 hex の slug。
+   ============================================================ */
+var FB_CFG = {
+  apiKey: 'AIzaSyBy-45cQt4H-tmNq7cZvx2scoUrXnTmx2E',
+  authDomain: 'pet-guess-shared.firebaseapp.com',
+  databaseURL: 'https://pet-guess-shared-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'pet-guess-shared',
+  storageBucket: 'pet-guess-shared.firebasestorage.app',
+  messagingSenderId: '870881437510',
+  appId: '1:870881437510:web:fdb268f544a5387d8a2747'
+};
+var FB_TIMEOUT_MS = 8000;
+var SUBMIT_COOLDOWN_MS = 10000;
+var SHARED = {
+  status: 'idle',      /* idle | connecting | ready | error */
+  token: '',
+  tokenExp: 0,
+  records: {},         /* slug -> {slug,name,cat,emoji,feats,ts} */
+  error: '',
+  lastAt: 0
+};
+
+function makeFbError(status, message){
+  var e = new Error(message || ('http ' + status));
+  e.status = status || 0;
+  e.apiMessage = message || '';
+  return e;
+}
+function fbJson(url, opts){
+  return new Promise(function(resolve, reject){
+    if (typeof fetch !== 'function'){ reject(makeFbError(0, 'fetch unavailable')); return; }
+    var o = {}, k;
+    if (opts) for (k in opts) if (Object.prototype.hasOwnProperty.call(opts, k)) o[k] = opts[k];
+    o.cache = 'no-store';
+    var ctrl = null, timer = null, done = false;
+    function finish(fn, val){
+      if (done) return; done = true;
+      if (timer){ clearTimeout(timer); timer = null; }
+      fn(val);
+    }
+    try {
+      if (typeof AbortController !== 'undefined'){
+        ctrl = new AbortController();
+        o.signal = ctrl.signal;
+        timer = setTimeout(function(){ try { ctrl.abort(); } catch(e){} }, FB_TIMEOUT_MS);
+      }
+    } catch(e){}
+    fetch(url, o).then(function(res){
+      return res.text().then(function(txt){
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch(e){ data = null; }
+        if (res.ok){ finish(resolve, data); return; }
+        var apiErr = '';
+        if (data && data.error){
+          apiErr = (typeof data.error === 'string') ? data.error : (data.error.message || '');
+        }
+        finish(reject, makeFbError(res.status, apiErr));
+      });
+    }).catch(function(e){
+      var msg = (e && e.name === 'AbortError') ? 'timeout' : 'network';
+      finish(reject, makeFbError(0, msg));
+    });
+  });
+}
+
+function fbSignIn(force){
+  var now = Date.now();
+  if (!force && SHARED.token && now < SHARED.tokenExp - 60000) return Promise.resolve(SHARED.token);
+  var url = 'https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + encodeURIComponent(FB_CFG.apiKey);
+  return fbJson(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{"returnSecureToken":true}'
+  }).then(function(d){
+    if (!d || typeof d.idToken !== 'string' || !d.idToken) throw makeFbError(0, 'no token');
+    SHARED.token = d.idToken;
+    var sec = parseInt(d.expiresIn, 10);
+    SHARED.tokenExp = Date.now() + (isFinite(sec) ? sec : 3600) * 1000;
+    return SHARED.token;
+  });
+}
+function fbAuthRead(path){
+  function attempt(fresh){
+    return fbSignIn(fresh).then(function(tok){
+      return fbJson(FB_CFG.databaseURL + path + '.json?auth=' + encodeURIComponent(tok));
+    });
+  }
+  return attempt(false).catch(function(err){
+    if (err && err.status === 401 && /expired|token/i.test(err.apiMessage || '')) return attempt(true);
+    throw err;
+  });
+}
+
+function safeSharedSlug(slug){
+  return typeof slug === 'string' && slug.length > 0 && slug.length <= 768 && !/[.#$\[\]\/\u0000-\u001f\u007f]/.test(slug);
+}
+function normalizeSharedRecord(slug, r){
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return null;
+  if (typeof r.name !== 'string' || typeof r.cat !== 'string') return null;
+  if (CATS.indexOf(r.cat) < 0) return null;
+  if (!safeSharedSlug(slug)) return null;
+  var name = cleanLearnName(r.name);
+  if (!name || name.length > 24) return null;
+  if (BASE_NAME_SET[name]) return null;   /* 収録済みと同名の細工データは採用しない */
+  var feats = [];
+  if (Array.isArray(r.feats)) feats = r.feats.slice();
+  else if (r.feats && typeof r.feats === 'object') feats = Object.keys(r.feats).sort(function(a,b){ return (+a) - (+b); }).map(function(k){ return r.feats[k]; });
+  feats = feats.filter(function(q){ return typeof q === 'string' && !!QBYID[q]; }).slice(0, 28);
+  var emoji = (typeof r.emoji === 'string' && r.emoji && r.emoji.length <= 12) ? r.emoji : (CAT_EMOJI[r.cat] || '🐾');
+  var ts = (typeof r.ts === 'number' && isFinite(r.ts)) ? r.ts : 0;
+  return { slug: slug, name: name, cat: r.cat, emoji: emoji, feats: feats, ts: ts };
+}
+function fbReadLearned(){
+  return fbAuthRead('/learned').then(function(data){
+    var recs = {};
+    if (data && typeof data === 'object'){
+      Object.keys(data).forEach(function(slug){
+        var rec = normalizeSharedRecord(slug, data[slug]);
+        if (rec) recs[slug] = rec;
+      });
+    }
+    SHARED.records = recs;
+    return recs;
+  });
+}
+function fbWriteLearned(slug, payload){
+  function attempt(fresh){
+    return fbSignIn(fresh).then(function(tok){
+      var url = FB_CFG.databaseURL + '/learned/' + slug + '.json?auth=' + encodeURIComponent(tok);
+      return fbJson(url, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+    });
+  }
+  return attempt(false).catch(function(err){
+    if (err && err.status === 401 && /expired|token/i.test(err.apiMessage || '')) return attempt(true);
+    throw err;
+  });
+}
+
+/* 共有データの件数（収録108種と同名のものは normalizeSharedRecord で除外済み） */
+function sharedCount(){
+  var n = 0;
+  for (var s in SHARED.records){ if (Object.prototype.hasOwnProperty.call(SHARED.records, s)) n++; }
+  return n;
+}
+
+/* データベース画面の「共有データベース」帯 */
+function renderSharedBar(){
+  var bar = $('zukan-shared');
+  if (!bar) return;
+  var show = (state.zukanTab === 'learned');
+  bar.hidden = !show;
+  if (!show) return;
+  var txt = $('zukan-shared-text');
+  var num = $('zukan-shared-n');
+  if (SHARED.status === 'ready'){
+    bar.setAttribute('data-state', 'ready');
+    txt.textContent = '共有データベース ・ みんなで育てています';
+    num.textContent = sharedCount() + '件';
+    num.hidden = false;
+  } else if (SHARED.status === 'error'){
+    bar.setAttribute('data-state', 'error');
+    txt.textContent = '共有データベースに接続できません（この端末の学習のみ）';
+    num.textContent = '';
+    num.hidden = true;
+  } else {
+    bar.setAttribute('data-state', 'connecting');
+    txt.textContent = (SHARED.status === 'idle') ? '共有データベース' : '共有データベースに接続中…';
+    num.textContent = '';
+    num.hidden = true;
+  }
+}
+function zukanStatsLine(learned){
+  var nS = sharedCount();
+  var line = '学習 ' + learned.length + '件';
+  if (nS > 0) line += '（共有 ' + nS + '件）';
+  return line + ' ・ 収録 ' + PET_DEFS.length + '種';
+}
+
+/* みんなの学習DBへ接続（起動時にバックグラウンドで1回） */
+function initShared(){
+  if (SHARED.status === 'connecting' || SHARED.status === 'ready') return;
+  SHARED.status = 'connecting';
+  SHARED.error = '';
+  renderSharedBar();
+  fbReadLearned().then(function(){
+    SHARED.status = 'ready';
+    SHARED.lastAt = Date.now();
+  }).catch(function(err){
+    SHARED.status = 'error';
+    SHARED.error = (err && err.apiMessage) || 'connect failed';
+  }).then(function(){
+    renderSharedBar();
+    updateTitleCounts();
+    if ($('zukan') && !$('zukan').hidden) renderZukan();
+    /* まだQ1で止まっているゲームがあれば、共有分も候補に入れ直す */
+    if (state.pool && state.pool.length && state.asked.length === 0 && !state.guess && document.body.dataset.screen === 'game'){
+      state.pool = basePool().concat(loadLearnedPets());
+      resetWeights();
+      setRemain(state.pool.length, state.pool.length, false);
+    }
+  });
+}
+
+/* ============================================================
+   3.6 学習名のクライアント側フィルター（URL・連絡先・暴言など）
+   ============================================================ */
+var NG_NAME_MSG = 'その名前は登録できません。別のペット名を入れてください';
+var NG_URL_RE = /(?:https?|hxxps?):\/\/|www\.|\b[a-z0-9-]+\.(?:com|net|org|jp|co|io|me|app|dev|tv|cc|ly|link|info|biz|xyz|top|site|shop|store|online|club|fun|vip|icu|tk|ml|ga|cf|gq)\b/i;
+var NG_DOMAIN_JA_RE = /[ぁ-んァ-ヶ一-龠ーa-z0-9-]+\.(?:jp|com|net|org|info|biz|co|io|me)\b/i;
+var NG_TAG_RE = /[<>＜＞]|&lt;|&gt;/i;
+var NG_AT_RE = /[@＠]/;
+var NG_WORD_RE = /\b(?:fuck|fck|shit|bitch|cunt|dick|cock|pussy|penis|sex|sexy|whore|slut|rape|nazi|hitler|nigger|faggot|porn|xxx|hentai)\b/i;
+var NG_JA_WORDS = [
+  '死ね','氏ね','殺す','ころす','殺し','うんこ','うんち','うんぴ','ちんこ','ちんぽ','ちんちん',
+  'まんこ','おっぱい','えっち','エッチ','せっくす','セックス','レイプ','強姦','痴漢','わいせつ',
+  '猥褻','爆乳','ロリコン','ペドフィリア','自殺','消えろ','失せろ','クソ','くそ','うざい','きもい','キモい','ブス','デブ'
+];
+function looksLikePhone(probe){
+  var ascii = probe.replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+  var digits = ascii.replace(/\D/g, '');
+  if (digits.length >= 10) return true;
+  if (/\d{2,4}[-‐‑–—―ー－]\d{2,4}[-‐‑–—―ー－]\d{3,4}/.test(ascii)) return true;
+  return false;
+}
+function validateLearnName(raw){
+  var name = cleanLearnName(raw);
+  if (!name) return { ok:false, code:'empty', name:name, msg:'ペットの名前を入力してください。' };
+  if (name.length > 24) return { ok:false, code:'long', name:name, msg:'ペットの名前は24文字以内で入力してください。' };
+  var probe = name;
+  try { probe = name.normalize('NFKC'); } catch(e){}
+  var ng = false;
+  if (NG_URL_RE.test(probe) || NG_DOMAIN_JA_RE.test(probe) || NG_TAG_RE.test(probe) || NG_AT_RE.test(probe) || NG_WORD_RE.test(probe) || looksLikePhone(probe)){
+    ng = true;
+  } else {
+    for (var i=0; i<NG_JA_WORDS.length; i++){
+      if (probe.indexOf(NG_JA_WORDS[i]) >= 0){ ng = true; break; }
+    }
+  }
+  if (ng) return { ok:false, code:'ng', name:name, msg: NG_NAME_MSG };
+  if (BASE_NAME_SET[name]) return { ok:false, code:'base', name:name, msg:'「' + name + '」はすでに収録されています。品種や愛称など、別の名前で教えてください。' };
+  return { ok:true, code:'ok', name:name, msg:'' };
 }
 
 /* ============================================================
@@ -1189,28 +1543,95 @@ function renderTeachChips(){
   });
 }
 
+var teachSaving = false;
+function setTeachSaving(on){
+  teachSaving = on;
+  var b = $('btn-teach-save');
+  if (!b) return;
+  b.disabled = on;
+  b.style.opacity = on ? '0.6' : '1';
+  b.textContent = on ? '記憶しています…' : 'この子を記憶する';
+}
+
 function saveTeach(){
-  var name = ($('teach-name').value || '').replace(/\s+/g, ' ').trim();
+  if (teachSaving) return;
+  var name = cleanLearnName($('teach-name').value || '');
   var cat = state.draft.cat;
   if (!name){ showTeachErr('ペットの名前を入力してください。'); $('teach-name').focus(); return; }
+  var verdict = validateLearnName(name);
+  if (!verdict.ok){ showTeachErr(verdict.msg); return; }
+  name = verdict.name;
   if (!cat){ showTeachErr('カテゴリを選んでください。'); return; }
-  $('teach-err').hidden = true;
   var feats = Object.keys(state.draft.feats);
+  if (!feats.length){ showTeachErr('当てはまる特徴を1つ以上選んでください。'); return; }
+  var now = Date.now();
+  var last = parseInt(lsGet(LS_LAST_SUBMIT) || '0', 10) || 0;
+  if (now - last < SUBMIT_COOLDOWN_MS){
+    showTeachErr('連続で登録できません。少し時間をおいてもう一度お試しください。');
+    return;
+  }
+  $('teach-err').hidden = true;
+
+  var slug = slugFor(name);
+  var emoji = CAT_EMOJI[cat] || '🐾';
   var rec = {
     v: 1,
-    id: 'u_' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36),
+    id: 'u_' + now.toString(36) + Math.floor(Math.random() * 46656).toString(36),
+    slug: slug,
     name: name,
     cat: cat,
-    emoji: CAT_EMOJI[cat] || '🐾',
+    emoji: emoji,
     feats: feats,
-    ts: Date.now()
+    ts: now
   };
+  var payload = { name: name, cat: cat, emoji: emoji, feats: feats, ts: now };
+
+  /* すでに共有DBにある名前なら、同じキーへの再送信はしない（!data.exists() で拒否されるため） */
+  if (SHARED.status === 'ready' && SHARED.records[slug]){
+    finishTeach(rec, 'exists');
+    return;
+  }
+  setTeachSaving(true);
+  fbWriteLearned(slug, payload).then(function(){
+    finishTeach(rec, 'shared');
+  }).catch(function(err){
+    var kind = 'local';
+    if (err && err.status === 401 && /permission denied/i.test(err.apiMessage || '')){
+      kind = 'exists';   /* 誰かが先に同じ名前を登録した */
+      fbReadLearned().then(function(){
+        renderSharedBar();
+        updateTitleCounts();
+        if (!$('zukan').hidden) renderZukan();
+      }).catch(function(){});
+    }
+    finishTeach(rec, kind);
+  });
+}
+
+function finishTeach(rec, kind){
+  setTeachSaving(false);
+  var slug = rec.slug || slugFor(rec.name);
+  if (kind === 'shared'){
+    SHARED.records[slug] = { slug: slug, name: rec.name, cat: rec.cat, emoji: rec.emoji, feats: rec.feats, ts: rec.ts };
+    if (SHARED.status !== 'ready'){ SHARED.status = 'ready'; SHARED.lastAt = Date.now(); }
+  }
   saveLearned(rec);
+  try { localStorage.setItem(LS_LAST_SUBMIT, String(Date.now())); } catch(e){}
   updateTitleCounts();
   $('taught-emoji').textContent = rec.emoji;
-  $('taught-msg').textContent = '「' + rec.name + '」をデータベースに追加しました。次回から推理に使われます。';
+  var msg;
+  if (kind === 'shared'){
+    msg = '「' + rec.name + '」をみんなのデータベースに追加しました。次回から推理に使われます。';
+  } else if (kind === 'exists'){
+    msg = '「' + rec.name + '」はすでにみんなの学習にありました。データベースに反映されています。';
+  } else {
+    msg = '「' + rec.name + '」をこの端末に追加しました。' + (SHARED.status === 'error' ? '共有データベースに接続できないため、みんなにはまだ反映されていません。' : '共有データベースへの反映は届きませんでした。');
+  }
+  $('taught-msg').textContent = msg;
   showScreen('taught');
-  showToast('学習しました');
+  showToast(kind === 'local' ? 'この端末に学習しました' : 'みんなの学習に追加しました');
+  renderSharedBar();
+  if (!$('zukan').hidden) renderZukan();
 }
 function showTeachErr(msg){
   $('teach-err').textContent = msg;
@@ -1221,11 +1642,15 @@ function showTeachErr(msg){
    7. データベース
    ============================================================ */
 function updateTitleCounts(){
+  var nShared = sharedCount();
+  var total = PET_DEFS.length + nShared;
   $('fact-total').textContent = String(PET_DEFS.length);
+  var plus = $('fact-shared-plus');
+  if (plus){ plus.hidden = nShared <= 0; plus.textContent = nShared > 0 ? ('+' + nShared) : ''; }
   $('title-learned-count').textContent = String(loadLearnedRecords().length);
   $('zukan-all-n').textContent = String(PET_DEFS.length);
   var tots = document.querySelectorAll('.js-total');
-  for (var ti=0; ti<tots.length; ti++) tots[ti].textContent = String(PET_DEFS.length);
+  for (var ti=0; ti<tots.length; ti++) tots[ti].textContent = String(total);
 }
 
 function openZukan(tab){
@@ -1260,6 +1685,7 @@ function renderZukan(){
   }
   var body = $('zukan-body'); body.innerHTML = '';
   var foot = $('zukan-foot'); foot.innerHTML = '';
+  renderSharedBar();
 
   if (state.zukanTab === 'learned'){
     if (!learned.length){
@@ -1270,7 +1696,10 @@ function renderZukan(){
         var card = el('div', 'learned-card');
         card.appendChild(el('div', 'learned-emoji', rec.emoji || CAT_EMOJI[rec.cat] || '🐾'));
         var info = el('div', 'learned-info');
-        info.appendChild(el('strong', '', rec.name));
+        var nameRow = el('div', 'learned-name-row');
+        nameRow.appendChild(el('strong', '', rec.name));
+        if (rec.shared) nameRow.appendChild(el('span', 'tag-shared', '共有'));
+        info.appendChild(nameRow);
         info.appendChild(el('span', 'learned-cat', rec.cat));
         if (rec.feats && rec.feats.length){
           var fl = el('div', 'learned-feats');
@@ -1280,37 +1709,44 @@ function renderZukan(){
           info.appendChild(fl);
         }
         card.appendChild(info);
-        var key = 'rec:' + rec.name;
-        var del = el('button', 'btn tiny danger', state.confirmKey === key ? '確認：削除' : '削除');
-        del.type = 'button';
-        del.addEventListener('click', function(){
-          if (state.confirmKey === key){
-            removeLearned(rec);
-            state.confirmKey = null;
-            renderZukan();
-            updateTitleCounts();
-            showToast('「' + rec.name + '」を削除しました');
-          } else {
-            state.confirmKey = key;
-            renderZukan();
-          }
-        });
-        card.appendChild(del);
+        if (rec.local){
+          var key = 'rec:' + rec.name;
+          var del = el('button', 'btn tiny danger', state.confirmKey === key ? '確認：削除' : '削除');
+          del.type = 'button';
+          del.addEventListener('click', function(){
+            if (state.confirmKey === key){
+              removeLearned(rec);
+              state.confirmKey = null;
+              renderZukan();
+              updateTitleCounts();
+              showToast(rec.shared ? 'この端末から削除しました（共有には残ります）' : '「' + rec.name + '」を削除しました');
+            } else {
+              state.confirmKey = key;
+              renderZukan();
+            }
+          });
+          card.appendChild(del);
+        } else {
+          card.appendChild(el('span', 'learned-shared-mark', 'みんな'));
+        }
         list.appendChild(card);
       });
       body.appendChild(list);
     }
-    foot.appendChild(el('p', 'zukan-stats', 'プレイ ' + stats.plays + '回 ・ 的中 ' + stats.wins + '回'));
-    if (learned.length){
-      var rb = el('button', 'btn btn-ghost btn-sm', state.confirmKey === '__all__' ? '本当にすべて削除しますか？' : '学習リストをすべてリセット');
+    var statsLine = 'プレイ ' + stats.plays + '回 ・ 的中 ' + stats.wins + '回';
+    if (sharedCount() > 0) statsLine += ' ・ 共有 ' + sharedCount() + '件';
+    foot.appendChild(el('p', 'zukan-stats', statsLine));
+    var localCount = learned.filter(function(r){ return r.local; }).length;
+    if (localCount){
+      var rb = el('button', 'btn btn-ghost btn-sm', state.confirmKey === '__all__' ? '本当にこの端末の学習を削除しますか？' : (localCount < learned.length ? 'この端末の学習をリセット' : '学習リストをすべてリセット'));
       rb.type = 'button';
       rb.addEventListener('click', function(){
         if (state.confirmKey === '__all__'){
-          learned.forEach(removeLearned);
+          learned.forEach(function(r){ if (r.local) removeLearned(r); });
           state.confirmKey = null;
           renderZukan();
           updateTitleCounts();
-          showToast('学習リストをすべて削除しました');
+          showToast(localCount < learned.length ? 'この端末の学習を削除しました（共有分は残ります）' : '学習リストをすべて削除しました');
         } else {
           state.confirmKey = '__all__';
           renderZukan();
@@ -1333,7 +1769,7 @@ function renderZukan(){
       wrap.appendChild(grid);
     });
     body.appendChild(wrap);
-    foot.appendChild(el('p', 'zukan-stats', '学習 ' + learned.length + '件 ・ 収録 ' + PET_DEFS.length + '種'));
+    foot.appendChild(el('p', 'zukan-stats', zukanStatsLine(learned)));
   }
 }
 
@@ -1620,6 +2056,8 @@ $('teach-name').addEventListener('keydown', function(ev){
 /* 初期表示（読み込み時は保存を書き換えない） */
 updateTitleCounts();
 showScreen('title');
+/* みんなの共有学習DBへ（バックグラウンド。失敗してもゲームはそのまま動く） */
+try { initShared(); } catch(e){}
 
 /* 検証用フック（読み取り・テスト用。ユーザー操作は変えない） */
 window.PG = {
@@ -1630,7 +2068,11 @@ window.PG = {
   loadLearnedRecords: loadLearnedRecords, loadLearnedPets: loadLearnedPets, removeLearned: removeLearned,
   renderShareCanvas: renderShareCanvas, decisiveLine: decisiveLine, shareText: shareText,
   titleFor: titleFor, basePool: basePool, slugFor: slugFor, LS_LEARN: LS_LEARN, LS_STATS: LS_STATS,
-  showScreen: showScreen
+  showScreen: showScreen,
+  SHARED: SHARED, FB_CFG: FB_CFG, sharedCount: sharedCount, initShared: initShared,
+  validateLearnName: validateLearnName, cleanLearnName: cleanLearnName,
+  fbReadLearned: fbReadLearned, fbWriteLearned: fbWriteLearned, finishTeach: finishTeach,
+  LS_LAST_SUBMIT: LS_LAST_SUBMIT, SUBMIT_COOLDOWN_MS: SUBMIT_COOLDOWN_MS
 };
 
 })();
