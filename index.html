@@ -1,0 +1,1639 @@
+<!DOCTYPE html>
+<html lang="ja" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#F4F5F7">
+<meta name="color-scheme" content="light">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="質問から、飼っているペットを推理します。全108種・最大14問。">
+<title>あなたのペット、当てます</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ringo-games">
+<meta property="og:url" content="https://ringo-games.github.io/pet-guess/">
+<meta property="og:title" content="あなたのペット、当てます">
+<meta property="og:description" content="質問から、飼っているペットを推理します。全108種・最大14問。">
+<meta property="og:image" content="https://ringo-games.github.io/pet-guess/ogp.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="あなたのペット、当てます">
+<meta name="twitter:description" content="質問から、飼っているペットを推理します。全108種・最大14問。">
+<meta name="twitter:image" content="https://ringo-games.github.io/pet-guess/ogp.jpg">
+<style>
+/* ============================================================
+   あなたのペット、当てます — styles (v2 / Modern Editorial)
+   ============================================================ */
+:root{
+  color-scheme: light;
+  --bg:#F4F5F7;
+  --card:#FFFFFF;
+  --ink:#0F172A;
+  --ink-2:#1E293B;
+  --muted:#5A6577;
+  --line:#E2E5EB;
+  --line-2:#CBD2DD;
+  --accent:#1D4ED8;
+  --accent-soft:#EDF1FE;
+  --ok:#047857;
+  --ok-soft:#E7F5EF;
+  --danger:#B42318;
+  --r-s:10px;
+  --r-m:14px;
+  --r-l:20px;
+  --font-sans:"Pretendard","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI","Yu Gothic",Meiryo,"IPAGothic",system-ui,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,"Hiragino Sans",monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100dvh;
+  font-family:var(--font-sans);
+  color:var(--ink);
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+  -webkit-user-select:none;user-select:none;
+  overflow-x:hidden;
+}
+/* subtle dot grid fading out down the page (title area texture) */
+body::before{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:radial-gradient(circle, rgba(15,23,42,.10) 1px, transparent 1.3px);
+  background-size:22px 22px;
+  -webkit-mask-image:linear-gradient(to bottom, rgba(0,0,0,.95) 0%, rgba(0,0,0,0) 46%);
+  mask-image:linear-gradient(to bottom, rgba(0,0,0,.95) 0%, rgba(0,0,0,0) 46%);
+}
+body.no-scroll{overflow:hidden}
+body:not([data-screen="title"])::before{display:none}
+button{font-family:inherit;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+[hidden]{display:none !important}
+
+#app{
+  position:relative;z-index:1;
+  width:100%;max-width:520px;margin:0 auto;
+  min-height:100dvh;
+  padding:0 20px calc(18px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;
+}
+.screen{display:flex;flex-direction:column;flex:1;min-height:0}
+.screen:not([hidden]){animation:screenIn .22s ease both}
+@keyframes screenIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- buttons ---------- */
+.btn{
+  font:inherit;font-weight:800;font-size:16px;letter-spacing:.01em;
+  border:1.5px solid transparent;border-radius:12px;cursor:pointer;
+  min-height:48px;padding:12px 18px;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:#fff;color:var(--ink);
+  transition:transform .1s ease, background-color .15s ease, border-color .15s ease, color .15s ease;
+  touch-action:manipulation;-webkit-appearance:none;appearance:none;
+}
+.btn:active{transform:scale(.985)}
+.btn-primary{background:var(--ink);color:#fff}
+.btn-primary:active{background:#000}
+.btn-secondary{background:#fff;border-color:var(--line-2);color:var(--ink)}
+.btn-secondary:active{background:#EEF1F5}
+.btn-ghost{background:#fff;border-color:var(--line);color:var(--ink-2)}
+.btn-ghost:active{background:#F1F3F6}
+.btn-soft{background:#EEF1F5;color:var(--ink-2)}
+.btn-text{background:transparent;border-color:transparent;color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.btn-lg{min-height:54px;font-size:17px}
+.btn-xl{min-height:58px;font-size:18px;border-radius:14px}
+.btn-sm{min-height:44px;font-size:14px;border-radius:10px;padding:8px 14px}
+.btn.tiny{min-height:44px;font-size:13px;border-radius:10px;padding:6px 12px}
+.btn.danger{background:#fff;border-color:#E3BFBB;color:var(--danger)}
+.count-pill{
+  background:#EEF1F5;border-radius:6px;padding:1px 8px;
+  font-family:var(--font-mono);font-weight:700;font-size:13px;color:var(--ink);
+  font-variant-numeric:tabular-nums;line-height:1.5;
+}
+
+/* ---------- title ---------- */
+.screen-title{justify-content:flex-start;padding-top:calc(62px + env(safe-area-inset-top));padding-bottom:8px}
+.title-h1{
+  margin:0;font-size:40px;line-height:1.24;font-weight:900;letter-spacing:-0.025em;color:var(--ink);
+  overflow-wrap:anywhere;
+}
+.title-h1 span{color:var(--accent)}
+.title-lead{margin:18px 0 0;font-size:15px;line-height:1.8;color:var(--muted);font-weight:500}
+.stats{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  background:var(--card);border:1px solid var(--line);border-radius:14px;
+  margin-top:26px;overflow:hidden;
+}
+.stat{padding:14px 12px 13px;display:flex;flex-direction:column;gap:4px;text-align:left;min-width:0}
+.stat + .stat{border-left:1px solid var(--line)}
+.stat-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.08em}
+.stat-value{display:flex;align-items:baseline;gap:3px;color:var(--ink);font-weight:800}
+.stat-value b{font-family:var(--font-mono);font-size:24px;font-weight:700;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-0.02em}
+.stat-value b.stat-txt{font-family:var(--font-sans);font-size:20px;font-weight:800;letter-spacing:0}
+.stat-value i{font-style:normal;font-size:12px;font-weight:700;color:var(--muted)}
+.steps{list-style:none;margin:22px 0 0;padding:0;border-top:1px solid var(--line)}
+.steps li{display:flex;align-items:baseline;gap:14px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.step-n{font-family:var(--font-mono);font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.04em;flex:none}
+.step-t{font-size:13.5px;line-height:1.55;color:var(--ink-2);font-weight:600}
+.title-actions{display:flex;flex-direction:column;gap:10px;margin-top:auto;padding-top:30px;text-align:center}
+.title-note{margin:4px 0 0;font-size:12px;line-height:1.7;color:var(--muted);font-weight:500}
+
+/* ---------- game ---------- */
+.screen-game{flex:1}
+.game-head{padding:calc(16px + env(safe-area-inset-top)) 2px 0}
+.qrow{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.qnum{font-family:var(--font-mono);font-weight:700;font-size:15px;color:var(--ink);letter-spacing:.04em;font-variant-numeric:tabular-nums;padding-bottom:5px}
+.remain{position:relative;display:inline-flex;align-items:baseline;gap:5px;font-size:13px;color:var(--muted);font-weight:700}
+.remain-num{font-family:var(--font-mono);font-size:30px;font-weight:700;color:var(--ink);display:inline-block;font-variant-numeric:tabular-nums;min-width:2.1ch;text-align:right;line-height:1}
+.remain-num.squeeze{animation:squeeze .55s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes squeeze{
+  0%{transform:scale(1)}
+  30%{transform:scale(1.22);color:var(--accent)}
+  65%{transform:scale(.9)}
+  100%{transform:scale(1)}
+}
+.remain-delta{position:absolute;right:0;top:-18px;font-family:var(--font-mono);font-size:13px;font-weight:700;color:var(--accent);opacity:0;pointer-events:none;white-space:nowrap}
+.remain-delta.show{animation:deltaUp 1s ease-out forwards}
+@keyframes deltaUp{
+  0%{opacity:0;transform:translateY(8px)}
+  25%{opacity:1;transform:translateY(0)}
+  100%{opacity:0;transform:translateY(-16px)}
+}
+.pbar{height:6px;background:var(--line);border-radius:2px;margin-top:10px;overflow:hidden}
+.pbar-fill{height:100%;width:0%;background:var(--accent);border-radius:2px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.qmain{flex:1;display:flex;flex-direction:column;justify-content:center;padding:14px 0 18px;text-align:center}
+.qstage{
+  align-self:center;margin:0 0 14px;font-size:12px;font-weight:700;color:var(--muted);letter-spacing:.1em;
+  display:inline-flex;align-items:center;gap:7px;
+}
+.qstage::before{content:"";width:6px;height:6px;background:var(--accent);border-radius:1px;display:inline-block}
+.qtext{
+  margin:0 0 10px;font-size:27px;line-height:1.45;font-weight:800;color:var(--ink);letter-spacing:-0.01em;
+  min-height:2.9em;display:grid;place-items:center;text-wrap:balance;
+}
+.qhint{margin:0;font-size:13px;color:var(--muted);font-weight:500}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:28px}
+.ans{
+  min-height:56px;border-radius:12px;font:inherit;font-size:17px;font-weight:800;
+  border:1.5px solid transparent;cursor:pointer;
+  transition:transform .08s ease, filter .12s ease;
+  touch-action:manipulation;-webkit-appearance:none;appearance:none;
+}
+.ans:active{transform:scale(.98);filter:brightness(.94)}
+.ans-unk{grid-column:1 / -1}
+.ans-yes{background:var(--ink);color:#fff}
+.ans-my{background:#fff;color:var(--ink);border-color:var(--ink)}
+.ans-unk{background:#E7EAEF;color:#334155}
+.ans-mn{background:#fff;color:var(--accent);border-color:var(--accent)}
+.ans-no{background:var(--accent);color:#fff}
+.game-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:4px}
+
+/* ---------- result ---------- */
+.screen-result{justify-content:center;padding-top:calc(14px + env(safe-area-inset-top))}
+.result-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:22px 20px 18px;text-align:center}
+.result-kicker{margin:0;color:var(--muted);font-weight:700;font-size:12px;letter-spacing:.1em}
+.result-hero{padding:6px 0 16px}
+.result-emoji{font-size:88px;line-height:1.2;margin:6px 0 2px;display:block;animation:pop .5s cubic-bezier(.2,.9,.3,1.25) both}
+@keyframes pop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.04);opacity:1}100%{transform:scale(1)}}
+.result-name{margin:0;font-size:30px;font-weight:900;line-height:1.3;letter-spacing:-0.015em;overflow-wrap:anywhere}
+.result-cat{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--muted)}
+.result-data{margin:0;border-top:1px solid var(--line);text-align:left}
+.rd-row{display:flex;flex-direction:column;gap:3px;padding:11px 2px;border-bottom:1px solid var(--line)}
+.rd-row dt{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.1em}
+.rd-row dd{margin:0;font-size:19px;font-weight:800;color:var(--ink);line-height:1.45;overflow-wrap:anywhere}
+.rd-row dd.rd-small{font-size:14px;font-weight:600;color:var(--ink-2);line-height:1.55}
+.won-banner{margin:14px 0 0;background:var(--ok-soft);border:1px solid #BFE3D3;border-radius:10px;padding:11px 12px;font-weight:800;font-size:16px;color:var(--ok)}
+.result-actions{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.share-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.share-row .btn{font-size:13px;padding:8px 8px;white-space:nowrap}
+.share-note{margin:10px 0 0;font-size:12px;color:var(--muted);font-weight:600}
+.after-win{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.win-stats{margin:2px 0 2px;font-size:13px;font-weight:700;color:var(--muted)}
+
+/* ---------- teach ---------- */
+.screen-teach,.screen-taught{padding-top:calc(16px + env(safe-area-inset-top));padding-bottom:8px}
+.teach-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:22px 18px 18px;display:flex;flex-direction:column}
+.teach-title{margin:0 0 6px;font-size:22px;line-height:1.4;font-weight:900;letter-spacing:-0.015em}
+.teach-lead{margin:0 0 14px;font-size:13.5px;line-height:1.7;color:var(--muted);font-weight:500}
+.field-label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--ink);margin:16px 0 0}
+.field-label:first-of-type{margin-top:0}
+.req{font-size:10px;font-weight:800;background:var(--accent-soft);color:var(--accent);border-radius:5px;padding:2px 6px;letter-spacing:.06em}
+.field-input{
+  width:100%;font:inherit;font-size:17px;font-weight:700;
+  padding:12px 14px;min-height:50px;margin-top:8px;
+  border-radius:10px;border:1.5px solid var(--line-2);background:#fff;color:var(--ink);
+  outline:none;-webkit-user-select:text;user-select:text;
+}
+.field-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,78,216,.16)}
+.field-input::placeholder{color:#8A94A6;font-weight:500}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.chip{
+  font:inherit;font-size:13px;font-weight:700;min-height:44px;padding:8px 13px;
+  border-radius:10px;border:1.5px solid var(--line-2);background:#fff;color:var(--ink-2);cursor:pointer;
+  display:inline-flex;align-items:center;gap:4px;transition:transform .08s ease;touch-action:manipulation;
+  -webkit-appearance:none;appearance:none;
+}
+.chip:active{transform:scale(.97)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.err{margin:12px 0 0;font-size:13px;font-weight:700;color:var(--danger);background:#FDEDEB;border-radius:10px;padding:9px 12px}
+.teach-card .btn{margin-top:12px}
+.teach-card .btn+.btn{margin-top:8px}
+.taught-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-l);padding:28px 20px;text-align:center;margin:auto 0}
+.taught-emoji{font-size:76px;line-height:1.2}
+.taught-card h2{margin:8px 0 6px;font-size:22px;font-weight:900}
+.taught-card p{margin:0 0 18px;font-size:14px;line-height:1.75;color:var(--muted);font-weight:500}
+.taught-card .btn{width:100%}
+.taught-card .btn+.btn{margin-top:10px}
+
+/* ---------- database modal ---------- */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.42);display:flex;align-items:flex-end;justify-content:center}
+.modal-card{background:#fff;width:100%;max-width:520px;max-height:88dvh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding:16px 16px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line-2)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.modal-head h2{margin:0;font-size:18px;font-weight:900;letter-spacing:-0.01em}
+.icon-btn{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:#EEF0F4;border-radius:10px;padding:4px;margin:12px 0 4px}
+.seg-btn{min-height:44px;border:none;border-radius:8px;background:transparent;font:inherit;font-size:13.5px;font-weight:800;color:var(--muted);cursor:pointer}
+.seg-btn.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.10)}
+.seg-btn span{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.zukan-body{flex:1;overflow-y:auto;min-height:120px;-webkit-overflow-scrolling:touch;padding:8px 2px 6px}
+.zukan-empty{margin:28px 8px;font-size:13.5px;line-height:1.8;color:var(--muted);font-weight:500;text-align:center}
+.learned-list{display:flex;flex-direction:column;gap:8px}
+.learned-card{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff}
+.learned-emoji{font-size:30px;line-height:1;flex:none}
+.learned-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.learned-info strong{font-size:16px;font-weight:800;overflow-wrap:anywhere}
+.learned-cat{font-size:11.5px;font-weight:600;color:var(--muted)}
+.learned-feats{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.mini-chip{font-size:11px;font-weight:600;background:#EEF0F4;color:var(--ink-2);border-radius:5px;padding:2px 7px}
+.zukan-all{display:flex;flex-direction:column}
+.zukan-cat-h{margin:16px 2px 8px;font-size:12px;font-weight:800;color:var(--ink);letter-spacing:.04em}
+.zukan-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.zukan-tile{display:flex;flex-direction:column;align-items:center;gap:2px;background:#F8F9FB;border:1px solid var(--line);border-radius:10px;padding:8px 4px;text-align:center}
+.zt-emoji{font-size:22px;line-height:1.2}
+.zt-name{font-size:11px;font-weight:600;line-height:1.35;color:var(--ink-2);overflow-wrap:anywhere}
+.zukan-foot{display:flex;flex-direction:column;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.zukan-stats{margin:0;font-size:12.5px;font-weight:600;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+
+/* ---------- share sheet（Xシェア文） ---------- */
+.share-card{display:flex;flex-direction:column}
+.share-help{margin:10px 0 10px;font-size:13.5px;font-weight:700;color:var(--ink)}
+.share-text{
+  width:100%;font:inherit;font-size:14px;line-height:1.7;font-weight:500;color:var(--ink);
+  background:#F7F8FA;border:1px solid var(--line);border-radius:10px;padding:12px 14px;
+  resize:none;outline:none;-webkit-user-select:text;user-select:text;
+}
+.share-card .btn{margin-top:12px}
+.share-tip{margin:10px 0 0;font-size:12px;line-height:1.6;color:var(--muted);font-weight:500}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translate(-50%,10px);max-width:calc(100vw - 40px);background:var(--ink);color:#fff;font-size:13.5px;font-weight:700;padding:12px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;z-index:80;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important}
+}
+@media (min-width:560px){
+  .title-h1{font-size:44px}
+  .qtext{font-size:29px}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== タイトル ===== -->
+  <section id="screen-title" class="screen screen-title">
+    <h1 class="title-h1">あなたのペット、<br><span>当てます</span>。</h1>
+    <p class="title-lead">質問から、飼っているペットを推理します。<br>全<span class="js-total">108</span>種・最大14問。</p>
+
+    <div class="stats" role="group" aria-label="ゲームの仕様">
+      <div class="stat">
+        <span class="stat-label">収録</span>
+        <span class="stat-value"><b id="fact-total">108</b><i>種</i></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">最大</span>
+        <span class="stat-value"><b>14</b><i>問</i></span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">学習</span>
+        <span class="stat-value"><b class="stat-txt">あり</b></span>
+      </div>
+    </div>
+
+    <ol class="steps" aria-label="仕組み">
+      <li><span class="step-n">01</span><span class="step-t">暮らし方や見た目の質問に、5段階で答える</span></li>
+      <li><span class="step-n">02</span><span class="step-t">手がかりの大きい質問から、最大14問で絞り込む</span></li>
+      <li><span class="step-n">03</span><span class="step-t">候補<span class="js-total">108</span>種から、うちの子をひとつ特定</span></li>
+    </ol>
+
+    <div class="title-actions">
+      <button id="btn-start" class="btn btn-primary btn-xl" type="button">はじめる</button>
+      <button id="btn-open-zukan" class="btn btn-secondary" type="button">データベース <span class="count-pill" id="title-learned-count">0</span></button>
+      <p class="title-note">外れても大丈夫。正解を教えると、次回の推理に反映されます。</p>
+    </div>
+  </section>
+
+  <!-- ===== 質問 ===== -->
+  <section id="screen-game" class="screen screen-game" hidden>
+    <header class="game-head">
+      <div class="qrow">
+        <span class="qnum" id="q-num">Q01 / 14</span>
+        <div class="remain" aria-live="polite">
+          <span>残り</span>
+          <span class="remain-num" id="remain-num">108</span>
+          <span>種</span>
+          <span class="remain-delta" id="remain-delta" aria-hidden="true"></span>
+        </div>
+      </div>
+      <div class="pbar" id="pbar" role="progressbar" aria-label="質問の進み具合" aria-valuemin="0" aria-valuemax="14" aria-valuenow="1">
+        <div class="pbar-fill" id="pbar-fill"></div>
+      </div>
+    </header>
+
+    <main class="qmain">
+      <p class="qstage" id="q-stage">暮らし・性格</p>
+      <h2 class="qtext" id="q-text">名前を呼ぶと、来る？</h2>
+      <p class="qhint">うちの子にいちばん近いものを選んでください</p>
+      <div class="answers" id="answers" role="group" aria-label="回答">
+        <button class="ans ans-yes" type="button" data-x="1">はい</button>
+        <button class="ans ans-my" type="button" data-x="0.78">たぶんはい</button>
+        <button class="ans ans-unk" type="button" data-x="0.5">わからない</button>
+        <button class="ans ans-mn" type="button" data-x="0.22">たぶんいいえ</button>
+        <button class="ans ans-no" type="button" data-x="0">いいえ</button>
+      </div>
+    </main>
+
+    <footer class="game-foot">
+      <button id="btn-back" class="btn btn-ghost btn-sm" type="button">← ひとつ戻る</button>
+      <button id="btn-quit" class="btn btn-text btn-sm" type="button">タイトルへ</button>
+    </footer>
+  </section>
+
+  <!-- ===== 結果 ===== -->
+  <section id="screen-result" class="screen screen-result" hidden>
+    <div class="result-card" id="result-card">
+      <p class="result-kicker" id="res-kicker">あなたのペットは</p>
+      <div class="result-hero">
+        <span class="result-emoji" id="res-emoji" aria-hidden="true">🐡</span>
+        <h2 class="result-name" id="res-name">アベニーパファー（フグ）</h2>
+        <p class="result-cat" id="res-cat">魚・水生</p>
+      </div>
+
+      <dl class="result-data">
+        <div class="rd-row">
+          <dt>飼い方タイプ</dt>
+          <dd id="res-type">ぷくぷく観察係</dd>
+        </div>
+        <div class="rd-row">
+          <dt>決め手</dt>
+          <dd id="res-decisive" class="rd-small">「ケージや水槽の中で暮らしている？」→ はい</dd>
+        </div>
+      </dl>
+
+      <div class="won-banner" id="won-banner" hidden>的中。見事に当たりました。</div>
+
+      <div class="result-actions" id="res-actions">
+        <button id="btn-hit" class="btn btn-primary btn-lg" type="button">当たり</button>
+        <button id="btn-revenge" class="btn btn-secondary" type="button">ちがう、リベンジ</button>
+        <button id="btn-teach" class="btn btn-ghost" type="button">正解を教える（学習）</button>
+      </div>
+
+      <div class="after-win" id="after-win" hidden>
+        <p class="win-stats" id="win-stats"></p>
+        <button id="btn-again" class="btn btn-primary btn-lg" type="button">もう一度あそぶ</button>
+        <button id="btn-zukan-win" class="btn btn-secondary" type="button">データベースを見る</button>
+      </div>
+
+      <div class="share-row">
+        <button id="btn-save" class="btn btn-ghost btn-sm" type="button">画像を保存</button>
+        <button id="btn-copy" class="btn btn-ghost btn-sm" type="button">Xシェア文をコピー</button>
+      </div>
+      <p class="share-note">#あなたのペット当てます</p>
+    </div>
+  </section>
+
+  <!-- ===== 正解を教える（学習） ===== -->
+  <section id="screen-teach" class="screen screen-teach" hidden>
+    <div class="teach-card">
+      <h2 class="teach-title" id="teach-title">正解を教えてください。</h2>
+      <p class="teach-lead" id="teach-lead">うちの子の名前と、当てはまる特徴を選んでください。</p>
+
+      <label class="field-label" for="teach-name">ペットの名前 <span class="req">必須</span></label>
+      <input id="teach-name" class="field-input" type="text" maxlength="24" placeholder="例：ポテト、みかん、ヨシノボリ" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+
+      <p class="field-label">カテゴリ <span class="req">必須</span></p>
+      <div class="chips" id="teach-cats" role="group" aria-label="カテゴリ"></div>
+
+      <p class="field-label">当てはまる特徴（複数選択可）</p>
+      <div class="chips" id="teach-feats" role="group" aria-label="特徴"></div>
+
+      <p class="err" id="teach-err" hidden>名前とカテゴリを入力してください。</p>
+
+      <button id="btn-teach-save" class="btn btn-primary btn-lg" type="button">この子を記憶する</button>
+      <button id="btn-teach-cancel" class="btn btn-ghost" type="button">もどる</button>
+    </div>
+  </section>
+
+  <!-- ===== 学習完了 ===== -->
+  <section id="screen-taught" class="screen screen-taught" hidden>
+    <div class="taught-card">
+      <div class="taught-emoji" id="taught-emoji" aria-hidden="true">🐹</div>
+      <h2>学習しました</h2>
+      <p id="taught-msg">「ポテト」をデータベースに追加しました。</p>
+      <button id="btn-taught-again" class="btn btn-primary btn-lg" type="button">もう一度あそぶ</button>
+      <button id="btn-taught-zukan" class="btn btn-secondary" type="button">データベースを見る</button>
+    </div>
+  </section>
+
+</div>
+
+<!-- ===== データベース モーダル ===== -->
+<div id="zukan" class="modal" role="dialog" aria-modal="true" aria-labelledby="zukan-title" hidden>
+  <div class="modal-card" id="zukan-card">
+    <div class="modal-head">
+      <h2 id="zukan-title">データベース</h2>
+      <button id="zukan-close" class="icon-btn" type="button" aria-label="閉じる">✕</button>
+    </div>
+    <div class="seg" role="tablist" aria-label="データベースの切り替え">
+      <button class="seg-btn on" type="button" role="tab" aria-selected="true" data-tab="learned">学習リスト <span id="zukan-learned-n">0</span></button>
+      <button class="seg-btn" type="button" role="tab" aria-selected="false" data-tab="all">収録 <span id="zukan-all-n">108</span></button>
+    </div>
+    <div class="zukan-body" id="zukan-body"></div>
+    <div class="zukan-foot" id="zukan-foot"></div>
+  </div>
+</div>
+
+<div id="share-sheet" class="modal" role="dialog" aria-modal="true" aria-labelledby="share-title" hidden>
+  <div class="modal-card share-card">
+    <div class="modal-head">
+      <h2 id="share-title">X シェア文</h2>
+      <button id="share-close" class="icon-btn" type="button" aria-label="閉じる">✕</button>
+    </div>
+    <p class="share-help" id="share-help">この文をコピーして、X に貼り付けてください。</p>
+    <textarea id="share-text" class="share-text" readonly rows="4" aria-label="シェア文"></textarea>
+    <button id="share-retry-copy" class="btn btn-primary" type="button">もう一度コピーする</button>
+    <p class="share-tip">コピーできないときは、上の文を長押しして「コピー」を選んでください。</p>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   1. 質問（32問：前半「暮らし・性格」10問／後半「見た目・特徴」22問）
+   ============================================================ */
+var QDEF = [
+  /* --- 暮らし・性格 --- */
+  {id:'called',  stage:'life', short:'名前を呼ぶと来る',      text:'名前を呼ぶと、来る？'},
+  {id:'walk',    stage:'life', short:'散歩に行く',            text:'散歩に連れて行く？（外を歩く）'},
+  {id:'noct',    stage:'life', short:'夜に活発',              text:'夜に元気になる？'},
+  {id:'pellet',  stage:'life', short:'ペレットが主食',        text:'ごはんはペレットや固形フードが中心？'},
+  {id:'sleep',   stage:'life', short:'よく寝る',              text:'1日の半分くらい、寝て過ごす？'},
+  {id:'fetch',   stage:'life', short:'ボールを追いかける',    text:'ボールを投げると、追いかける？'},
+  {id:'cage',    stage:'life', short:'ケージ・水槽で暮らす',  text:'ケージや水槽の中で暮らしている？'},
+  {id:'cuddle',  stage:'life', short:'抱っこが好き',          text:'抱っこや、なでられるのが好き？'},
+  {id:'noisy',   stage:'life', short:'よく鳴く',              text:'よく鳴く？ 鳴き声は大きい？'},
+  {id:'rare',    stage:'life', short:'珍しいペット',          text:'ちょっと珍しいペット？'},
+  /* --- 見た目・特徴 --- */
+  {id:'fur',     stage:'look', short:'毛がある',              text:'毛がふわっと生えている？'},
+  {id:'water',   stage:'look', short:'水の中で暮らす',        text:'水の中で暮らしている？'},
+  {id:'fly',     stage:'look', short:'空を飛べる',            text:'空を飛べる？'},
+  {id:'bark',    stage:'look', short:'ワンと鳴く',            text:'「ワン」と鳴く？'},
+  {id:'meow',    stage:'look', short:'ニャーと鳴く',          text:'「ニャー」と鳴く？'},
+  {id:'tiny',    stage:'look', short:'片手サイズ',            text:'片手に乗るくらい小さい？'},
+  {id:'small',   stage:'look', short:'両手サイズ',            text:'両手で抱えられるくらいの大きさ？'},
+  {id:'large',   stage:'look', short:'大きい',                text:'抱えるのがたいへんなくらい大きい？'},
+  {id:'longhair',stage:'look', short:'長毛',                  text:'毛が長い？（長毛種）'},
+  {id:'floppy',  stage:'look', short:'耳がたれている',        text:'耳がたれている？'},
+  {id:'curl',    stage:'look', short:'しっぽが巻き尾',        text:'しっぽがくるんと巻いている？'},
+  {id:'multi',   stage:'look', short:'2色以上の模様',         text:'体に2色以上の模様がある？'},
+  {id:'round',   stage:'look', short:'丸っこい体',            text:'体が丸っこい？'},
+  {id:'tank',    stage:'look', short:'水槽が必要',            text:'水槽が必要？'},
+  {id:'cold',    stage:'look', short:'変温動物',              text:'変温動物？（爬虫類・両生類・魚など）'},
+  {id:'shell',   stage:'look', short:'甲羅・貝がら',          text:'甲羅や貝がらを背負っている？'},
+  {id:'scale',   stage:'look', short:'ウロコがある',          text:'ウロコがある？'},
+  {id:'puff',    stage:'look', short:'ふくらむ',              text:'ふくらむと、まる〜くなる？'},
+  {id:'glass',   stage:'look', short:'ガラスにくっつく',      text:'水槽のガラスに、くっつく？'},
+  {id:'sand',    stage:'look', short:'砂にもぐる',            text:'砂や床に、もぐるのが好き？'},
+  {id:'whisker', stage:'look', short:'ヒゲが長い',            text:'ヒゲが長くて目立つ？'},
+  {id:'tail',    stage:'look', short:'しっぽがある',          text:'しっぽがある？'}
+];
+var QBYID = {};
+QDEF.forEach(function(q){ QBYID[q.id] = q; });
+
+/* ============================================================
+   2. カテゴリ別の初期値（各特徴 0〜1）＋ 収録ペット 108種
+   ============================================================ */
+var CATS = ['犬','猫','小動物','鳥','魚・水生','爬虫類・両生類・虫','レア・その他'];
+var CAT_EMOJI = {'犬':'🐕','猫':'🐈','小動物':'🐹','鳥':'🐦','魚・水生':'🐠','爬虫類・両生類・虫':'🦎','レア・その他':'🐾'};
+
+var CAT_DEF = {
+  '犬': {called:1,walk:1,noct:0.1,pellet:0.6,sleep:0.5,fetch:0.7,cage:0.2,cuddle:0.85,noisy:0.5,rare:0.05,fur:1,water:0,fly:0,bark:0.9,meow:0,tiny:0.15,small:0.5,large:0.4,longhair:0.35,floppy:0.45,curl:0.35,multi:0.6,round:0.4,tank:0,cold:0,shell:0,scale:0,puff:0,glass:0,sand:0,whisker:0.25,tail:0.85},
+  '猫': {called:0.6,walk:0.05,noct:0.9,pellet:0.6,sleep:0.85,fetch:0.2,cage:0.25,cuddle:0.55,noisy:0.5,rare:0.05,fur:1,water:0,fly:0,bark:0,meow:1,tiny:0.25,small:0.8,large:0.15,longhair:0.3,floppy:0.1,curl:0.5,multi:0.7,round:0.45,tank:0,cold:0,shell:0,scale:0,puff:0,glass:0,sand:0,whisker:1,tail:1},
+  '小動物': {called:0.4,walk:0.03,noct:0.5,pellet:0.75,sleep:0.75,fetch:0.05,cage:0.95,cuddle:0.45,noisy:0.2,rare:0.15,fur:1,water:0,fly:0,bark:0,meow:0,tiny:0.75,small:0.55,large:0.05,longhair:0.15,floppy:0.25,curl:0.05,multi:0.5,round:0.45,tank:0,cold:0,shell:0,scale:0,puff:0,glass:0,sand:0.05,whisker:0.6,tail:0.75},
+  '鳥': {called:0.5,walk:0.02,noct:0.15,pellet:0.65,sleep:0.7,fetch:0.03,cage:0.95,cuddle:0.45,noisy:0.7,rare:0.2,fur:0,water:0.1,fly:0.85,bark:0,meow:0,tiny:0.75,small:0.55,large:0.2,longhair:0,floppy:0,curl:0,multi:0.7,round:0.5,tank:0,cold:0,shell:0,scale:0,puff:0,glass:0,sand:0,whisker:0,tail:1},
+  '魚・水生': {called:0.05,walk:0,noct:0.3,pellet:0.75,sleep:0.55,fetch:0,cage:1,cuddle:0.03,noisy:0,rare:0.25,fur:0,water:1,fly:0,bark:0,meow:0,tiny:0.6,small:0.65,large:0.1,longhair:0,floppy:0,curl:0,multi:0.6,round:0.4,tank:1,cold:1,shell:0.05,scale:0.7,puff:0.05,glass:0.15,sand:0.25,whisker:0.05,tail:0.9},
+  '爬虫類・両生類・虫': {called:0.1,walk:0.02,noct:0.55,pellet:0.45,sleep:0.7,fetch:0,cage:0.95,cuddle:0.08,noisy:0.05,rare:0.5,fur:0,water:0.2,fly:0.05,bark:0,meow:0,tiny:0.5,small:0.75,large:0.15,longhair:0,floppy:0,curl:0.1,multi:0.6,round:0.35,tank:0.75,cold:0.95,shell:0.05,scale:0.6,puff:0.03,glass:0.15,sand:0.3,whisker:0.05,tail:0.7},
+  'レア・その他': {called:0.4,walk:0.2,noct:0.3,pellet:0.3,sleep:0.5,fetch:0.05,cage:0.3,cuddle:0.5,noisy:0.4,rare:0.9,fur:0.6,water:0.1,fly:0,bark:0,meow:0,tiny:0.2,small:0.4,large:0.5,longhair:0.4,floppy:0.3,curl:0.1,multi:0.5,round:0.4,tank:0.1,cold:0.15,shell:0,scale:0.05,puff:0,glass:0,sand:0.05,whisker:0.2,tail:0.5}
+};
+
+/* 各ペットはカテゴリ初期値を上書きする形で定義（ov） */
+var PET_DEFS = [
+  /* ---------- 犬（23） ---------- */
+  {id:'shiba', name:'柴犬', emoji:'🐕', cat:'犬', ov:{curl:1, floppy:0, multi:0.75, round:0.5, small:0.7, large:0.2, bark:1, noisy:0.6, cuddle:0.8, fetch:0.7, tiny:0.1}},
+  {id:'poodle', name:'トイプードル', emoji:'🐩', cat:'犬', ov:{tiny:0.85, small:1, large:0, longhair:1, floppy:1, curl:0.6, multi:0.5, round:0.6, bark:0.9, noisy:0.75, cuddle:1, fetch:1, whisker:0.6, tail:1, pellet:0.85}},
+  {id:'chihuahua', name:'チワワ', emoji:'🐕', cat:'犬', ov:{tiny:1, small:0.7, large:0, longhair:0.3, floppy:0.4, curl:0, round:0.35, bark:0.8, noisy:0.85, cuddle:0.9, fetch:0.6, whisker:0.15}},
+  {id:'pomeranian', name:'ポメラニアン', emoji:'🐕', cat:'犬', ov:{tiny:0.75, small:1, large:0, longhair:1, floppy:0, curl:0.9, multi:0.35, round:1, bark:0.9, noisy:0.8, cuddle:0.9, fetch:0.6}},
+  {id:'dachshund', name:'ダックスフンド', emoji:'🐕', cat:'犬', ov:{tiny:0.2, small:0.85, large:0, longhair:0.35, floppy:1, curl:0, multi:0.7, round:0.25, bark:0.8, noisy:0.6, fetch:0.5}},
+  {id:'golden', name:'ゴールデンレトリバー', emoji:'🐕', cat:'犬', ov:{tiny:0.05, small:0.15, large:1, longhair:0.95, floppy:1, curl:0, multi:0.25, round:0.25, bark:0.5, noisy:0.35, cuddle:1, fetch:1, sleep:0.35}},
+  {id:'labrador', name:'ラブラドールレトリバー', emoji:'🐕', cat:'犬', ov:{tiny:0.05, small:0.15, large:1, longhair:0, floppy:1, curl:0, multi:0.2, bark:0.5, noisy:0.4, cuddle:1, fetch:1, sleep:0.4}},
+  {id:'frenchie', name:'フレンチブルドッグ', emoji:'🐕', cat:'犬', ov:{tiny:0.2, small:0.85, large:0.05, longhair:0, floppy:0.2, curl:0, multi:0.85, round:0.9, bark:0.4, noisy:0.55, sleep:0.85, fetch:0.4, tail:0.3}},
+  {id:'pug', name:'パグ', emoji:'🐕', cat:'犬', ov:{tiny:0.2, small:0.9, large:0, longhair:0, floppy:1, curl:0.9, multi:0.85, round:1, sleep:0.9, bark:0.4, noisy:0.4, fetch:0.4, tail:1}},
+  {id:'corgi', name:'コーギー', emoji:'🐕', cat:'犬', ov:{small:0.8, large:0.15, longhair:0.2, floppy:0, curl:0.1, multi:0.85, round:0.7, bark:0.8, noisy:0.6, fetch:1, cuddle:1, tail:0.2}},
+  {id:'schnauzer', name:'ミニチュアシュナウザー', emoji:'🐕', cat:'犬', ov:{small:0.85, large:0, longhair:0.6, floppy:0.15, curl:0, multi:0.85, round:0.4, bark:0.8, noisy:0.65, whisker:1, tail:0.4}},
+  {id:'shihtzu', name:'シーズー', emoji:'🐕', cat:'犬', ov:{tiny:0.8, small:1, large:0, longhair:1, floppy:1, curl:0.4, multi:0.9, round:0.6, bark:0.3, noisy:0.35, sleep:0.8, fetch:0.3, whisker:0.8, tail:1, cuddle:0.85}},
+  {id:'maltese', name:'マルチーズ', emoji:'🐕', cat:'犬', ov:{tiny:0.8, small:1, large:0, longhair:1, floppy:1, curl:0, multi:0.1, round:0.55, bark:0.3, noisy:0.4, sleep:0.75, fetch:0.3, whisker:0.6, tail:1, cuddle:1}},
+  {id:'yorkie', name:'ヨークシャーテリア', emoji:'🐕', cat:'犬', ov:{tiny:1, small:0.9, large:0, longhair:1, floppy:0.35, curl:0, multi:0.85, round:0.3, bark:0.75, noisy:0.7, fetch:0.4, whisker:0.7, tail:0.5, cuddle:0.85}},
+  {id:'bordercollie', name:'ボーダーコリー', emoji:'🐕', cat:'犬', ov:{tiny:0.05, small:0.35, large:0.45, longhair:0.9, floppy:0.35, curl:0, multi:0.9, round:0.2, bark:0.5, noisy:0.4, fetch:1, tail:1, cuddle:0.8, sleep:0.35, whisker:0.1}},
+  {id:'akita', name:'秋田犬', emoji:'🐕', cat:'犬', ov:{tiny:0, small:0.1, large:1, longhair:0.35, floppy:0, curl:0.95, multi:0.7, round:0.3, bark:0.5, noisy:0.3, fetch:0.7, tail:1, cuddle:0.7}},
+  {id:'beagle', name:'ビーグル', emoji:'🐕', cat:'犬', ov:{tiny:0.05, small:0.55, large:0.25, longhair:0, floppy:1, curl:0, multi:0.95, round:0.4, bark:0.9, noisy:1, fetch:1, tail:1, cuddle:0.9}},
+  {id:'bulldog', name:'ブルドッグ', emoji:'🐕', cat:'犬', ov:{tiny:0.05, small:0.35, large:0.6, longhair:0, floppy:1, curl:0, multi:0.6, round:1, sleep:0.9, bark:0.3, noisy:0.35, fetch:0.25, tail:0.3, cuddle:0.8}},
+  {id:'papillon', name:'パピヨン', emoji:'🐕', cat:'犬', ov:{tiny:1, small:0.7, large:0, longhair:1, floppy:0, curl:0, multi:0.85, round:0.2, bark:0.6, noisy:0.6, fetch:0.8, cuddle:0.9, whisker:0.5, tail:1}},
+  {id:'jrt', name:'ジャックラッセルテリア', emoji:'🐕', cat:'犬', ov:{tiny:0.75, small:1, large:0, longhair:0.1, floppy:0.3, curl:0, multi:0.85, round:0.2, bark:0.85, noisy:0.7, fetch:1, cuddle:0.9, whisker:0.45, tail:0.5}},
+  {id:'pekingese', name:'ペキニーズ', emoji:'🐕', cat:'犬', ov:{tiny:0.9, small:0.9, large:0, longhair:1, floppy:1, curl:0.4, multi:0.8, round:1, sleep:0.9, bark:0.3, noisy:0.3, fetch:0.2, whisker:0.65, tail:1, cuddle:0.8}},
+  {id:'doberman', name:'ドーベルマン', emoji:'🐕', cat:'犬', ov:{tiny:0, small:0.05, large:1, longhair:0, floppy:0.4, curl:0, multi:0.9, round:0.1, bark:0.7, noisy:0.45, fetch:1, tail:0.3, cuddle:0.7, whisker:0.05}},
+  {id:'samoyed', name:'サモエド', emoji:'🐕', cat:'犬', ov:{tiny:0, small:0.15, large:0.75, longhair:1, floppy:0, curl:0.95, multi:0.1, round:0.6, bark:0.5, noisy:0.4, fetch:0.7, cuddle:1, tail:1}},
+
+  /* ---------- 猫（20） ---------- */
+  {id:'miike', name:'三毛猫', emoji:'🐈', cat:'猫', ov:{multi:1, tiny:0.2, small:0.85, cuddle:0.65, sleep:0.9, noisy:0.35}},
+  {id:'chatra', name:'茶トラ猫', emoji:'🐈', cat:'猫', ov:{multi:0.95, cuddle:1, called:0.8, fetch:0.3, sleep:0.9}},
+  {id:'kuro', name:'黒猫', emoji:'🐈', cat:'猫', ov:{multi:0, round:0.45}},
+  {id:'shiro', name:'白猫', emoji:'🐈', cat:'猫', ov:{multi:0, sleep:0.9, noisy:0.35, cuddle:0.7, tiny:0.3, round:0.5}},
+  {id:'hachiware', name:'ハチワレ猫', emoji:'🐈', cat:'猫', ov:{multi:1, cuddle:0.6, called:0.6, noisy:0.6}},
+  {id:'amesho', name:'アメリカンショートヘア', emoji:'🐈', cat:'猫', ov:{multi:0.95, round:0.65, longhair:0, cuddle:0.6}},
+  {id:'scottish', name:'スコティッシュフォールド', emoji:'🐈', cat:'猫', ov:{floppy:1, round:0.85, tiny:0.35, small:0.85, longhair:0.35, cuddle:0.7}},
+  {id:'munchkin', name:'マンチカン', emoji:'🐈', cat:'猫', ov:{tiny:0.5, small:1, large:0, round:0.6, curl:0.2, cuddle:0.7, longhair:0.25}},
+  {id:'ragdoll', name:'ラグドール', emoji:'🐈', cat:'猫', ov:{tiny:0.05, small:0.65, large:0.5, longhair:1, cuddle:0.95, called:0.8, multi:0.85, floppy:0.2, fetch:0.25}},
+  {id:'mainecoon', name:'メインクーン', emoji:'🐈', cat:'猫', ov:{tiny:0, small:0.25, large:1, longhair:1, cuddle:0.75, multi:0.8, floppy:0, called:0.7}},
+  {id:'norwegian', name:'ノルウェージャンフォレストキャット', emoji:'🐈', cat:'猫', ov:{tiny:0.05, small:0.35, large:0.8, longhair:1, multi:0.7, floppy:0, cuddle:0.7}},
+  {id:'persian', name:'ペルシャ猫', emoji:'🐈', cat:'猫', ov:{longhair:1, round:0.9, floppy:1, tiny:0.4, small:0.8, large:0.15, cuddle:0.85, noisy:0.2, multi:0.6}},
+  {id:'bengal', name:'ベンガル猫', emoji:'🐈', cat:'猫', ov:{small:0.55, large:0.5, longhair:0, multi:1, round:0.2, fetch:0.55, water:0.45, cuddle:0.6}},
+  {id:'sabatra', name:'サバトラ猫', emoji:'🐈', cat:'猫', ov:{multi:0.95, cuddle:0.35, called:0.35, fetch:0.5, noisy:0.6}},
+  {id:'russianblue', name:'ロシアンブルー', emoji:'🐈', cat:'猫', ov:{longhair:0, multi:0.05, round:0.3, called:0.55}},
+  {id:'bsh', name:'ブリティッシュショートヘア', emoji:'🐈', cat:'猫', ov:{round:0.95, multi:0.45, longhair:0, small:0.9, tiny:0.15, cuddle:0.6, noisy:0.3}},
+  {id:'siamese', name:'シャム猫', emoji:'🐈', cat:'猫', ov:{multi:0.65, large:0.25, round:0.1, noisy:0.9, cuddle:0.75, longhair:0, small:0.7, tiny:0.4}},
+  {id:'abyssinian', name:'アビシニアン', emoji:'🐈', cat:'猫', ov:{multi:0.5, round:0.15, large:0.25, longhair:0, cuddle:0.75, noisy:0.6, small:0.65}},
+  {id:'siberian', name:'サイベリアン', emoji:'🐈', cat:'猫', ov:{small:0.3, large:0.8, longhair:1, multi:0.7, floppy:0, cuddle:0.75}},
+  {id:'exotic', name:'エキゾチックショートヘア', emoji:'🐈', cat:'猫', ov:{round:1, floppy:1, longhair:0, multi:0.6, cuddle:0.85, noisy:0.25, small:0.85, tiny:0.35}},
+
+  /* ---------- 小動物（15） ---------- */
+  {id:'hamster', name:'ハムスター', emoji:'🐹', cat:'小動物', ov:{tiny:1, small:0.5, large:0, cuddle:0.5, noct:0.75, sand:0.4, round:0.6, tail:0.1, whisker:0.8}},
+  {id:'guinea', name:'モルモット', emoji:'🐹', cat:'小動物', ov:{tiny:0.15, small:0.85, large:0.05, cuddle:0.75, noisy:0.65, round:0.65, tail:0, called:0.6, sand:0}},
+  {id:'rabbit', name:'うさぎ', emoji:'🐰', cat:'小動物', ov:{tiny:0.2, small:0.85, large:0.05, cuddle:0.5, noisy:0.1, floppy:0.45, longhair:0.25, round:0.5, tail:0.85, whisker:0.95, called:0.35, sand:0.1}},
+  {id:'netherland', name:'ネザーランドドワーフ', emoji:'🐰', cat:'小動物', ov:{tiny:0.7, small:0.85, large:0, cuddle:0.5, floppy:0, round:0.85, longhair:0.1, tail:0.85, whisker:0.95, called:0.35, noisy:0.05}},
+  {id:'lop', name:'ロップイヤー', emoji:'🐰', cat:'小動物', ov:{tiny:0.4, small:0.8, large:0.05, cuddle:0.6, floppy:1, round:0.65, longhair:0.3, tail:0.85, whisker:0.95, called:0.4, noisy:0.05}},
+  {id:'ferret', name:'フェレット', emoji:'🦦', cat:'小動物', ov:{tiny:0.15, small:0.85, large:0.05, cuddle:0.7, called:0.7, noisy:0.5, noct:0.7, longhair:0, multi:0.7, tail:1, whisker:0.4, cage:0.85, sand:0.1}},
+  {id:'chipmunk', name:'シマリス', emoji:'🐿️', cat:'小動物', ov:{tiny:1, small:0.45, large:0, cuddle:0.15, called:0.25, noct:0.2, multi:0.85, tail:1, whisker:0.3, cage:0.9, sand:0.15, floppy:0}},
+  {id:'hedgehog', name:'ハリネズミ', emoji:'🦔', cat:'小動物', ov:{tiny:0.8, small:0.45, large:0, fur:0.05, cuddle:0.15, round:0.65, multi:0.3, tail:0.3, whisker:0.4, noct:0.85, noisy:0.25, called:0.15}},
+  {id:'degu', name:'デグー', emoji:'🐭', cat:'小動物', ov:{tiny:0.85, small:0.4, large:0, cuddle:0.6, called:0.75, noisy:0.55, multi:0.45, tail:1, whisker:0.5, round:0.4}},
+  {id:'chinchilla', name:'チンチラ', emoji:'🐭', cat:'小動物', ov:{tiny:0.45, small:0.65, large:0, cuddle:0.35, round:0.65, longhair:0.3, tail:1, whisker:0.7, noisy:0.25, noct:0.8, multi:0.25}},
+  {id:'momonga', name:'フクロモモンガ', emoji:'🐭', cat:'小動物', ov:{tiny:1, small:0.4, large:0, cuddle:0.3, round:0.5, tail:1, fly:0.35, multi:0.8, whisker:0.3, noct:0.95, called:0.3, sand:0}},
+  {id:'jerbil', name:'スナネズミ', emoji:'🐭', cat:'小動物', ov:{tiny:1, small:0.4, large:0, cuddle:0.3, tail:1, sand:0.65, multi:0.5, whisker:0.6, noct:0.6, called:0.3}},
+  {id:'rat', name:'ファンシーラット', emoji:'🐀', cat:'小動物', ov:{tiny:0.55, small:0.6, large:0, cuddle:0.75, called:0.8, tail:1, multi:0.55, whisker:0.85, longhair:0.05, round:0.35, noct:0.6}},
+  {id:'minipig', name:'ミニブタ', emoji:'🐷', cat:'小動物', ov:{tiny:0.05, small:0.35, large:0.55, cuddle:0.8, called:0.8, noisy:0.6, pellet:0.5, cage:0.35, walk:0.5, round:0.75, multi:0.4, tail:1, whisker:0.2, fur:0.6, sleep:0.65, noct:0.15, longhair:0, floppy:0.6, rare:0.4}},
+  {id:'squirrel', name:'リス', emoji:'🐿️', cat:'小動物', ov:{tiny:0.8, small:0.45, large:0, cuddle:0.15, called:0.25, noct:0.15, multi:0.45, tail:1, whisker:0.3, cage:0.6, fly:0.25, floppy:0}},
+
+  /* ---------- 鳥（10） ---------- */
+  {id:'budgie', name:'セキセイインコ', emoji:'🦜', cat:'鳥', ov:{tiny:0.9, small:0.45, large:0, noisy:0.65, multi:0.9, cuddle:0.6, called:0.6, rare:0.1}},
+  {id:'cockatiel', name:'オカメインコ', emoji:'🦜', cat:'鳥', ov:{tiny:0.6, small:0.65, large:0, noisy:0.6, multi:0.8, cuddle:0.7, called:0.75, rare:0.25}},
+  {id:'lovebird', name:'コザクラインコ', emoji:'🦜', cat:'鳥', ov:{tiny:0.8, small:0.5, large:0, noisy:0.7, multi:0.9, cuddle:0.85, called:0.6, rare:0.2}},
+  {id:'java', name:'ブンチョウ', emoji:'🐦', cat:'鳥', ov:{tiny:1, small:0.4, large:0, noisy:0.45, multi:0.5, cuddle:0.65, called:0.7, rare:0.15, round:0.6}},
+  {id:'canary', name:'カナリア', emoji:'🐤', cat:'鳥', ov:{tiny:1, small:0.4, large:0, noisy:0.8, multi:0.35, cuddle:0.2, called:0.3, rare:0.25, round:0.6}},
+  {id:'parrot', name:'ヨウム', emoji:'🦜', cat:'鳥', ov:{tiny:0, small:0.25, large:0.75, noisy:1, multi:0.8, cuddle:0.75, called:0.85, rare:0.7, fly:0.7, round:0.4}},
+  {id:'owl', name:'フクロウ', emoji:'🦉', cat:'鳥', ov:{tiny:0.05, small:0.55, large:0.45, noisy:0.5, multi:0.7, cuddle:0.3, called:0.3, rare:0.8, noct:1, pellet:0.15, fly:0.9, round:0.7}},
+  {id:'pigeon', name:'ハト', emoji:'🕊️', cat:'鳥', ov:{tiny:0.1, small:0.65, large:0.15, noisy:0.55, multi:0.55, cuddle:0.2, called:0.5, rare:0.3, round:0.55, fly:0.9}},
+  {id:'chicken', name:'ニワトリ', emoji:'🐔', cat:'鳥', ov:{tiny:0.05, small:0.45, large:0.5, noisy:0.85, multi:0.75, cuddle:0.3, called:0.55, rare:0.15, fly:0.25, round:0.55, cage:0.45}},
+  {id:'duck', name:'アヒル', emoji:'🦆', cat:'鳥', ov:{tiny:0.05, small:0.45, large:0.5, noisy:0.85, multi:0.5, cuddle:0.3, called:0.55, rare:0.2, fly:0.5, water:0.85, round:0.6, cage:0.4, pellet:0.5}},
+
+  /* ---------- 魚・水生（17） ---------- */
+  {id:'peapuffer', name:'アベニーパファー（フグ）', emoji:'🐡', cat:'魚・水生', ov:{tiny:1, small:0.45, large:0, puff:1, round:0.9, multi:0.55, glass:0.25, rare:0.6, scale:0.15, sand:0.15, tail:0.5, pellet:0.6, noisy:0.05, called:0.1, water:1, tank:1, cold:1, whisker:0, sleep:0.5}},
+  {id:'greenpuffer', name:'ミドリフグ', emoji:'🐡', cat:'魚・水生', ov:{tiny:0.45, small:0.85, large:0.05, puff:1, round:0.8, multi:0.75, glass:0.2, rare:0.7, scale:0.2, tail:0.5, sand:0.15}},
+  {id:'fahaka', name:'テトラオドン・ファハカ', emoji:'🐡', cat:'魚・水生', ov:{tiny:0, small:0.35, large:0.65, puff:1, round:0.7, multi:0.9, water:1, tank:1, cold:1, rare:0.85, sand:0.3, called:0.25, scale:0.15, glass:0.15, tail:0.5, pellet:0.55, noisy:0.05, whisker:0.05, sleep:0.5, noct:0.35, cuddle:0.15, shell:0.05}}, 
+  {id:'goby', name:'ハゼ（ヨシノボリ）', emoji:'🐟', cat:'魚・水生', ov:{tiny:0.45, small:1, large:0, puff:0.05, round:0.25, multi:0.5, sand:0.75, glass:0.35, rare:0.45, scale:0.7, tail:1, whisker:0.1, sleep:0.4}},
+  {id:'medaka', name:'メダカ', emoji:'🐟', cat:'魚・水生', ov:{tiny:1, small:0.25, large:0, round:0.2, multi:0.35, glass:0.15, rare:0.05, scale:0.8, tail:0.9, sand:0.05}},
+  {id:'goldfish', name:'金魚', emoji:'🐠', cat:'魚・水生', ov:{tiny:0.35, small:0.9, large:0.1, round:0.85, multi:0.75, glass:0.15, rare:0.05, scale:0.6, tail:0.9, sand:0.05, puff:0}},
+  {id:'betta', name:'ベタ', emoji:'🐠', cat:'魚・水生', ov:{tiny:0.45, small:0.65, large:0.05, round:0.35, multi:0.95, glass:0.1, rare:0.2, scale:0.8, tail:0.95}},
+  {id:'guppy', name:'グッピー', emoji:'🐠', cat:'魚・水生', ov:{tiny:0.9, small:0.4, large:0, round:0.25, multi:0.95, rare:0.05, scale:0.75, tail:0.9}},
+  {id:'neon', name:'ネオンテトラ', emoji:'🐟', cat:'魚・水生', ov:{tiny:1, small:0.3, large:0, round:0.2, multi:0.95, rare:0.05, scale:0.8, tail:0.9, glass:0.1, sand:0.05}},
+  {id:'corydoras', name:'コリドラス', emoji:'🐟', cat:'魚・水生', ov:{tiny:0.45, small:0.65, large:0, round:0.4, multi:0.6, whisker:0.55, sand:0.9, scale:0.25, glass:0.1, rare:0.1, tail:0.9}},
+  {id:'axolotl', name:'ウーパールーパー', emoji:'🦎', cat:'魚・水生', ov:{tiny:0.25, small:0.85, large:0.15, fur:0, scale:0, shell:0, round:0.5, multi:0.15, whisker:0, glass:0.05, sand:0.05, rare:0.7, tail:1, cuddle:0.05, puff:0.05, noct:0.25, pellet:0.6, cage:0.95, water:1, tank:1, cold:1}},
+  {id:'shrimp', name:'ミナミヌマエビ', emoji:'🦐', cat:'魚・水生', ov:{tiny:1, small:0.25, large:0, shell:0.45, scale:0.05, round:0.2, multi:0.35, sand:0.3, glass:0.45, rare:0.1, tail:0.9, sleep:0.4, pellet:0.4, whisker:0.25}},
+  {id:'turtle', name:'ミドリガメ（カメ）', emoji:'🐢', cat:'魚・水生', ov:{tiny:0.15, small:0.9, large:0.1, shell:1, scale:0.55, round:0.65, water:0.85, multi:0.5, glass:0.2, rare:0.05, tail:0.3, cage:0.9, tank:0.9, pellet:0.6, sleep:0.6, noisy:0.05, called:0.15, cuddle:0.1}},
+  {id:'jellyfish', name:'クラゲ', emoji:'🪼', cat:'魚・水生', ov:{tiny:0.35, small:0.65, large:0.15, shell:0, scale:0, round:0.65, multi:0.3, glass:0.05, rare:0.85, tail:0.4, pellet:0, sleep:0.5, noct:0.4}},
+  {id:'loach', name:'ドジョウ', emoji:'🐟', cat:'魚・水生', ov:{tiny:0.35, small:0.9, large:0.1, round:0.25, multi:0.5, whisker:0.75, sand:0.95, scale:0.4, glass:0.1, rare:0.35, tail:1, noct:0.6, sleep:0.4}},
+  {id:'pleco', name:'プレコ', emoji:'🐟', cat:'魚・水生', ov:{tiny:0.05, small:0.75, large:0.35, round:0.3, multi:0.85, whisker:0.2, sand:0.1, scale:0.6, glass:0.85, rare:0.3, tail:1, noct:0.8}},
+  {id:'clownfish', name:'カクレクマノミ', emoji:'🐠', cat:'魚・水生', ov:{tiny:0.45, small:0.7, large:0.05, round:0.35, multi:0.95, glass:0.1, rare:0.35, scale:0.75, tail:0.9, sand:0.05}},
+
+  /* ---------- 爬虫類・両生類・虫（15） ---------- */
+  {id:'leopardgecko', name:'ヒョウモントカゲモドキ（レオパ）', emoji:'🦎', cat:'爬虫類・両生類・虫', ov:{tiny:0.4, small:0.85, large:0.05, round:0.45, multi:0.85, sand:0.35, glass:0.05, rare:0.6, tail:1, scale:0.9, noct:0.95, sleep:0.75, pellet:0.5, cage:0.9, tank:0.7, water:0.05, cold:0.9, cuddle:0.2, called:0.15, noisy:0.05, fly:0}},
+  {id:'beardeddragon', name:'フトアゴヒゲトカゲ', emoji:'🦎', cat:'爬虫類・両生類・虫', ov:{tiny:0.15, small:0.75, large:0.4, round:0.5, multi:0.6, sand:0.25, rare:0.5, tail:1, scale:0.95, noct:0.15, pellet:0.6, cage:0.85, tank:0.7, water:0.05, cuddle:0.3, called:0.2, whisker:0.2}},
+  {id:'gecko', name:'ニホンヤモリ', emoji:'🦎', cat:'爬虫類・両生類・虫', ov:{tiny:0.9, small:0.35, large:0, round:0.25, multi:0.55, glass:0.9, sand:0, rare:0.1, tail:0.95, scale:0.85, noct:0.9, fly:0, cage:0.5, tank:0.4, water:0.05, cold:0.95, called:0.05}},
+  {id:'lizard', name:'カナヘビ', emoji:'🦎', cat:'爬虫類・両生類・虫', ov:{tiny:0.85, small:0.4, large:0, round:0.2, multi:0.65, glass:0.2, sand:0.1, rare:0.2, tail:1, scale:0.9, noct:0.3, fly:0, cage:0.6, tank:0.5, water:0.05, cold:0.95}},
+  {id:'aodaisho', name:'アオダイショウ（ヘビ）', emoji:'🐍', cat:'爬虫類・両生類・虫', ov:{tiny:0.05, small:0.25, large:0.85, round:0.1, multi:0.55, glass:0.2, sand:0, rare:0.4, tail:1, scale:1, noct:0.5, cage:0.9, tank:0.85, water:0.15, cold:1, pellet:0.15, sleep:0.6, called:0.1, cuddle:0.1, fly:0}},
+  {id:'cornsnake', name:'コーンスネーク', emoji:'🐍', cat:'爬虫類・両生類・虫', ov:{tiny:0.1, small:0.55, large:0.3, round:0.15, multi:0.85, glass:0.15, sand:0.2, rare:0.5, tail:1, scale:1, noct:0.7, cage:0.9, tank:0.85, water:0.1, cold:1, pellet:0.15, sleep:0.55, fly:0}},
+  {id:'ballpython', name:'ボールパイソン', emoji:'🐍', cat:'爬虫類・両生類・虫', ov:{tiny:0.1, small:0.5, large:0.35, round:0.7, multi:0.75, glass:0.1, sand:0.2, rare:0.7, tail:1, scale:1, noct:0.8, cage:0.9, tank:0.85, water:0.1, cold:1, pellet:0.15, sleep:0.75, fly:0}},
+  {id:'beetle', name:'カブトムシ', emoji:'🪲', cat:'爬虫類・両生類・虫', ov:{tiny:0.35, small:0.75, large:0.05, shell:0.5, scale:0.05, tail:0, round:0.55, multi:0.35, sand:0.2, glass:0.25, rare:0.05, fly:0.45, noct:0.85, cage:0.9, tank:0.5, water:0.05, cold:1, pellet:0.1, sleep:0.5, called:0.05, cuddle:0.15}},
+  {id:'stagbeetle', name:'クワガタ', emoji:'🪲', cat:'爬虫類・両生類・虫', ov:{tiny:0.35, small:0.75, large:0.05, shell:0.45, scale:0.05, tail:0, round:0.2, multi:0.3, sand:0.15, glass:0.25, rare:0.1, fly:0.4, noct:0.85, cage:0.9, tank:0.5, water:0.05, cold:1, pellet:0.1, sleep:0.55}},
+  {id:'snail', name:'カタツムリ', emoji:'🐌', cat:'爬虫類・両生類・虫', ov:{tiny:0.85, small:0.35, large:0, shell:1, scale:0.05, tail:0, round:0.8, multi:0.3, glass:0.55, sand:0, rare:0.05, fly:0, noct:0.7, cage:0.7, tank:0.6, water:0.3, cold:1, pellet:0.1, sleep:0.6, called:0.05, cuddle:0.1, whisker:0.3}},
+  {id:'frog', name:'カエル', emoji:'🐸', cat:'爬虫類・両生類・虫', ov:{tiny:0.5, small:0.65, large:0.1, shell:0, scale:0.25, tail:0, round:0.85, multi:0.65, glass:0.45, sand:0.1, rare:0.1, fly:0, noct:0.6, cage:0.85, tank:0.75, water:0.65, cold:0.9, pellet:0.2, puff:0.35, sleep:0.6, called:0.1, cuddle:0.15, whisker:0.05}},
+  {id:'newt', name:'イモリ', emoji:'🦎', cat:'爬虫類・両生類・虫', ov:{tiny:0.6, small:0.5, large:0, shell:0, scale:0.15, tail:1, round:0.3, multi:0.65, glass:0.45, sand:0.1, rare:0.2, fly:0, noct:0.65, cage:0.8, tank:0.7, water:0.8, cold:0.9, pellet:0.2, sleep:0.55, cuddle:0.1}},
+  {id:'tarantula', name:'タランチュラ', emoji:'🕷️', cat:'爬虫類・両生類・虫', ov:{tiny:0.5, small:0.7, large:0.05, shell:0.25, scale:0.05, tail:0, round:0.35, multi:0.65, glass:0.3, sand:0.55, rare:0.85, fly:0, noct:0.6, cage:0.95, tank:0.6, water:0.05, cold:0.95, pellet:0.1, sleep:0.65, cuddle:0.05, whisker:0.1}},
+  {id:'pillbug', name:'ダンゴムシ', emoji:'🐛', cat:'爬虫類・両生類・虫', ov:{tiny:1, small:0.25, large:0, shell:0.8, scale:0.05, tail:0, round:0.75, multi:0.2, glass:0.3, sand:0.25, rare:0.05, fly:0, noct:0.5, cage:0.5, tank:0.3, water:0.05, cold:1, pellet:0.05, sleep:0.6, cuddle:0.1}},
+  {id:'hermitcrab', name:'ヤドカリ', emoji:'🐚', cat:'爬虫類・両生類・虫', ov:{tiny:0.8, small:0.5, large:0.05, shell:1, scale:0.05, tail:0.2, round:0.6, multi:0.35, glass:0.4, sand:0.7, rare:0.2, fly:0, noct:0.75, cage:0.85, tank:0.7, water:0.65, cold:0.95, pellet:0.2, sleep:0.55, cuddle:0.1}},
+
+  /* ---------- レア・その他（8） ---------- */
+  {id:'alpaca', name:'アルパカ', emoji:'🦙', cat:'レア・その他', ov:{called:0.5, walk:0.35, noct:0.05, pellet:0.4, sleep:0.55, fetch:0.05, cage:0.2, cuddle:0.6, noisy:0.45, rare:1, fur:1, water:0.05, fly:0, tiny:0, small:0.05, large:1, longhair:1, floppy:0, curl:0, multi:0.35, round:0.65, tank:0, cold:0, tail:0.4, whisker:0.2}},
+  {id:'pony', name:'ポニー', emoji:'🐴', cat:'レア・その他', ov:{called:0.65, walk:0.45, noct:0.1, pellet:0.4, sleep:0.55, fetch:0.05, cage:0.3, cuddle:0.6, noisy:0.5, rare:1, fur:1, water:0.05, fly:0, tiny:0, small:0.05, large:1, longhair:0.75, floppy:0, curl:0, multi:0.6, round:0.4, tank:0, cold:0, tail:1, whisker:0.3}},
+  {id:'goat', name:'ヤギ', emoji:'🐐', cat:'レア・その他', ov:{called:0.6, walk:0.5, noct:0.1, pellet:0.4, sleep:0.55, fetch:0.05, cage:0.3, cuddle:0.5, noisy:0.75, rare:0.8, fur:1, water:0.05, fly:0, tiny:0, small:0.1, large:0.8, longhair:0.35, floppy:0.5, curl:0, multi:0.6, round:0.45, tank:0, cold:0, tail:0.5, whisker:0.65}},
+  {id:'sheep', name:'ヒツジ', emoji:'🐑', cat:'レア・その他', ov:{called:0.5, walk:0.4, noct:0.1, pellet:0.4, sleep:0.6, fetch:0.05, cage:0.3, cuddle:0.5, noisy:0.55, rare:0.8, fur:1, water:0.05, fly:0, tiny:0, small:0.1, large:0.8, longhair:1, floppy:0.35, curl:0, multi:0.25, round:0.85, tank:0, cold:0, tail:0.3, whisker:0.15}},
+  {id:'capybara', name:'カピバラ', emoji:'🦫', cat:'レア・その他', ov:{called:0.5, walk:0.25, noct:0.15, pellet:0.4, sleep:0.6, fetch:0.05, cage:0.35, cuddle:0.6, noisy:0.3, rare:1, fur:1, water:0.55, fly:0, tiny:0, small:0.15, large:0.7, longhair:0, floppy:1, curl:0, multi:0.3, round:0.85, tank:0, cold:0, tail:0, whisker:0.3}},
+  {id:'wallaby', name:'ワラビー', emoji:'🦘', cat:'レア・その他', ov:{called:0.4, walk:0.15, noct:0.65, pellet:0.45, sleep:0.55, fetch:0.05, cage:0.3, cuddle:0.5, noisy:0.15, rare:1, fur:1, water:0.05, fly:0, tiny:0.1, small:0.65, large:0.25, longhair:0, floppy:0, curl:0, multi:0.55, round:0.4, tank:0, cold:0, tail:1, whisker:0.3}},
+  {id:'fawn', name:'子鹿', emoji:'🦌', cat:'レア・その他', ov:{called:0.4, walk:0.3, noct:0.2, pellet:0.3, sleep:0.6, fetch:0.05, cage:0.25, cuddle:0.5, noisy:0.35, rare:1, fur:1, water:0.05, fly:0, tiny:0.1, small:0.45, large:0.75, longhair:0, floppy:0.45, curl:0, multi:0.55, round:0.35, tank:0, cold:0, tail:0.2, whisker:0.2}},
+  {id:'chameleon', name:'カメレオン', emoji:'🦎', cat:'レア・その他', ov:{called:0.1, walk:0.02, noct:0.25, pellet:0.4, sleep:0.7, fetch:0, cage:0.95, cuddle:0.15, noisy:0.05, rare:0.9, fur:0, water:0.1, fly:0, tiny:0.45, small:0.65, large:0.05, longhair:0, floppy:0, curl:0.75, multi:0.75, round:0.25, tank:0.85, cold:1, shell:0, scale:1, puff:0.1, glass:0.25, sand:0.1, whisker:0.05, tail:1}}
+];
+
+/* 学習画面の特徴チップ（質問ID → ラベル） */
+var FEATS = [
+  ['fur','毛がふわふわ'], ['water','水の中で暮らす'], ['fly','空を飛べる'], ['tiny','片手に乗るほど小さい'],
+  ['small','両手で抱えられる'], ['large','大きい'], ['tail','しっぽがある'], ['floppy','耳がたれている'],
+  ['longhair','毛が長い'], ['noisy','よく鳴く'], ['cuddle','抱っこが好き'], ['noct','夜に活発'],
+  ['cold','変温動物'], ['shell','甲羅・貝がら'], ['scale','ウロコがある'], ['whisker','ヒゲが長い'],
+  ['puff','ふくらむ'], ['glass','ガラスにくっつく'], ['sand','砂にもぐる'], ['pellet','ペレットが主食'],
+  ['cage','ケージ・水槽で暮らす'], ['bark','ワンと鳴く'], ['meow','ニャーと鳴く'], ['rare','ちょっと珍しい'],
+  ['called','名前を呼ぶと来る'], ['walk','散歩に行く'], ['fetch','ボールを追いかける'], ['sleep','よく寝ている']
+];
+
+/* ============================================================
+   3. ユーティリティ・保存
+   ============================================================ */
+function $(id){ return document.getElementById(id); }
+/*
+   設計メモ（公開版・共有学習への拡張ポイント）：
+   ・候補テーブル PET_DEFS ／ カテゴリ初期値 CAT_DEF ／ 質問 QDEF は純粋なデータ。
+   ・学習データの読み書きは saveLearned() と loadLearnedRecords() の2関数だけを通る。
+      他ユーザーとの共有学習（バックエンド/DB）に差し替えるときは、この2関数を
+      fetch("api/learned") などに置き換えるだけでよい（それ以外は localStorage に依存しない）。
+   ・保存形式（1件1キー・接頭辞 petguess_learned_v1_）：
+      {v:1, id, name, cat, emoji, feats:[質問ID...], ts}
+      ※ 個人情報は扱わない（ペットの名前・カテゴリ・特徴だけ）。
+*/
+var LS_LEARN = 'petguess_learned_v1_';
+var LS_STATS = 'petguess_stats_v1';
+
+function lsGet(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }
+function lsSet(k,v){ try { localStorage.setItem(k,v); return true; } catch(e){ return false; } }
+function lsDel(k){ try { localStorage.removeItem(k); } catch(e){} }
+
+function slugFor(name){
+  var s = '';
+  try { s = encodeURIComponent(name).replace(/%/g,'').slice(0,48); } catch(e){}
+  return s || ('p' + Date.now());
+}
+function saveLearned(rec){ lsSet(LS_LEARN + slugFor(rec.name), JSON.stringify(rec)); }
+function loadLearnedRecords(){
+  var out = [];
+  try {
+    for (var i=0; i<localStorage.length; i++){
+      var k = localStorage.key(i);
+      if (!k || k.indexOf(LS_LEARN) !== 0) continue;
+      try {
+        var rec = JSON.parse(localStorage.getItem(k));
+        if (rec && rec.name && rec.cat) out.push(rec);
+      } catch(e){}
+    }
+  } catch(e){}
+  out.sort(function(a,b){ return (a.ts||0) - (b.ts||0); });
+  return out;
+}
+function learnedRecToPet(rec){
+  var t = Object.assign({}, CAT_DEF[rec.cat] || CAT_DEF['レア・その他']);
+  (rec.feats || []).forEach(function(q){ if (QBYID[q]) t[q] = 1; });
+  return {
+    id: rec.id, name: rec.name, emoji: rec.emoji || CAT_EMOJI[rec.cat] || '🐾',
+    cat: rec.cat, learned: true, t: t, feats: rec.feats || [], ts: rec.ts || 0
+  };
+}
+function loadLearnedPets(){ return loadLearnedRecords().map(learnedRecToPet); }
+function removeLearned(rec){ lsDel(LS_LEARN + slugFor(rec.name)); }
+
+function getStats(){
+  try {
+    var s = JSON.parse(lsGet(LS_STATS) || 'null');
+    if (s && typeof s.plays === 'number') return {plays:s.plays, wins:s.wins||0, last:s.last||0};
+  } catch(e){}
+  return {plays:0, wins:0, last:0};
+}
+function bumpStats(field){
+  var s = getStats();
+  s[field] = (s[field] || 0) + 1;
+  s.last = Date.now();
+  lsSet(LS_STATS, JSON.stringify(s));
+  return s;
+}
+
+/* ============================================================
+   4. 推理エンジン
+   ============================================================ */
+var MAXQ = 14;          /* 最大14問 */
+var LIFE_COUNT = 5;     /* 前半は「暮らし・性格」から5問 */
+var REVENGE_Q = 3;      /* リベンジは追加3問 */
+var SIGMA = 0.28;       /* 回答の尤度の幅 */
+var ALIVE = 0.05;       /* 残り候補のしきい値（最大重み比） */
+var LEARN_PRIOR = 1.3;  /* 学習した子の事前ブースト */
+
+var ANS_LIST = [
+  {x:1,    label:'はい'},
+  {x:0.78, label:'たぶんはい'},
+  {x:0.5,  label:'わからない'},
+  {x:0.22, label:'たぶんいいえ'},
+  {x:0,    label:'いいえ'}
+];
+function labelOf(x){
+  for (var i=0;i<ANS_LIST.length;i++) if (ANS_LIST[i].x === x) return ANS_LIST[i].label;
+  return '';
+}
+
+function like(x, v){
+  if (x === 0.5) return 1;            /* 「わからない」は候補を絞らない */
+  var d = x - v;
+  return Math.exp(-(d*d) / (2 * SIGMA * SIGMA));
+}
+function entropy(ws){
+  var s = 0, i;
+  for (i=0;i<ws.length;i++) s += ws[i];
+  if (s <= 0) return 0;
+  var h = 0;
+  for (i=0;i<ws.length;i++){
+    if (ws[i] <= 0) continue;
+    var p = ws[i] / s;
+    h -= p * Math.log2(p);
+  }
+  return h;
+}
+
+function basePool(){
+  return PET_DEFS.map(function(d){
+    return {
+      id:d.id, name:d.name, emoji:d.emoji, cat:d.cat, learned:false,
+      t: Object.assign({}, CAT_DEF[d.cat], d.ov)
+    };
+  });
+}
+
+var state = {
+  pool: [],
+  w: [],
+  asked: [],
+  qi: null,
+  maxQ: MAXQ,
+  phase: 'main',            /* 'main' | 'revenge' */
+  revengeUsed: false,
+  revengeTarget: 0,
+  eliminated: [],
+  guess: null,
+  won: false,
+  busy: false,
+  draft: null,
+  zukanTab: 'learned',
+  confirmKey: null
+};
+
+function resetWeights(){
+  state.w = state.pool.map(function(p){ return p.learned ? LEARN_PRIOR : 1; });
+  state.eliminated.forEach(function(id){
+    for (var i=0;i<state.pool.length;i++) if (state.pool[i].id === id) state.w[i] = 0;
+  });
+}
+function aliveCount(){
+  var m = 0, i;
+  for (i=0;i<state.w.length;i++) if (state.w[i] > m) m = state.w[i];
+  if (m <= 0) return 0;
+  var n = 0;
+  for (i=0;i<state.w.length;i++) if (state.w[i] >= m * ALIVE) n++;
+  return n;
+}
+function topShare(){
+  var m = 0, s = 0, i;
+  for (i=0;i<state.w.length;i++){ s += state.w[i]; if (state.w[i] > m) m = state.w[i]; }
+  return s > 0 ? m / s : 0;
+}
+function applyAnswer(qid, x){
+  var m = 0, i, w = state.w, pool = state.pool;
+  for (i=0;i<w.length;i++){
+    var v = pool[i].t[qid];
+    w[i] = w[i] * like(x, v === undefined ? 0.5 : v);
+    if (w[i] > m) m = w[i];
+  }
+  if (m > 0){ for (i=0;i<w.length;i++) w[i] /= m; }
+  else { resetWeights(); }
+}
+
+/* 情報利得が最大の質問を選ぶ（候補をいちばん均等に割る質問） */
+function pickQuestion(){
+  var askedSet = {};
+  state.asked.forEach(function(a){ askedSet[a.qid] = true; });
+  var cands = QDEF.filter(function(q){ return !askedSet[q.id]; });
+  if (state.phase === 'main'){
+    if (state.asked.length < LIFE_COUNT) cands = cands.filter(function(q){ return q.stage === 'life'; });
+    else cands = cands.filter(function(q){ return q.stage === 'look'; });
+  }
+  if (!cands.length) cands = QDEF.filter(function(q){ return !askedSet[q.id]; });
+  if (!cands.length) return null;
+
+  var w = state.w, pool = state.pool, n = w.length;
+  var H0 = entropy(w);
+  var best = null, bestGain = -1;
+  for (var c=0; c<cands.length; c++){
+    var q = cands[c];
+    var wsList = [], sList = [], sAll = 0;
+    for (var a=0; a<ANS_LIST.length; a++){
+      var x = ANS_LIST[a].x;
+      var ws = new Array(n), s = 0;
+      for (var i=0;i<n;i++){
+        if (w[i] <= 0){ ws[i] = 0; continue; }
+        var v = pool[i].t[q.id];
+        var val = w[i] * like(x, v === undefined ? 0.5 : v);
+        ws[i] = val; s += val;
+      }
+      wsList.push(ws); sList.push(s); sAll += s;
+    }
+    if (sAll <= 0) continue;
+    var E = 0;
+    for (var b=0;b<ANS_LIST.length;b++){
+      if (sList[b] <= 0) continue;
+      E += (sList[b] / sAll) * entropy(wsList[b]);
+    }
+    var gain = H0 - E;
+    if (gain > bestGain + 1e-9){ bestGain = gain; best = q; }
+  }
+  return best || cands[0];
+}
+
+function shouldGuess(){
+  var alive = aliveCount();
+  if (state.phase === 'revenge'){
+    return state.asked.length >= state.revengeTarget;
+  }
+  if (alive <= 1) return true;
+  if (state.asked.length >= state.maxQ) return true;
+  if (state.asked.length >= 4 && topShare() >= 0.82) return true;
+  return false;
+}
+
+/* 決め手：最終候補の確信度（シェア）をいちばん上げた回答を選ぶ */
+function decisiveFor(idx){
+  var w = state.pool.map(function(p){ return state.eliminated.indexOf(p.id) >= 0 ? 0 : (p.learned ? LEARN_PRIOR : 1); });
+  var best = null, bestGain = -1;
+  for (var k=0; k<state.asked.length; k++){
+    var a = state.asked[k];
+    var sBefore = 0, i;
+    for (i=0;i<w.length;i++) sBefore += w[i];
+    var shareBefore = sBefore > 0 ? w[idx] / sBefore : 0;
+    var qid = a.qid;
+    var m = 0;
+    for (i=0;i<w.length;i++){
+      var v = state.pool[i].t[qid];
+      w[i] = w[i] * like(a.x, v === undefined ? 0.5 : v);
+      if (w[i] > m) m = w[i];
+    }
+    if (m > 0){ for (i=0;i<w.length;i++) w[i] /= m; }
+    var sAfter = 0;
+    for (i=0;i<w.length;i++) sAfter += w[i];
+    var shareAfter = sAfter > 0 ? w[idx] / sAfter : 0;
+    var gain = shareAfter - shareBefore;
+    if (gain > bestGain + 1e-12){ bestGain = gain; best = a; }
+  }
+  return best;
+}
+
+function doGuess(){
+  var w = state.w, best = -1, i;
+  for (i=0;i<w.length;i++){ if (w[i] > 0 && (best < 0 || w[i] > w[best] + 1e-12)) best = i; }
+  if (best < 0) best = 0;
+  var pet = state.pool[best];
+  var dec = decisiveFor(best);
+  if (!dec && state.asked.length) dec = state.asked[state.asked.length - 1];
+  state.guess = { idx: best, pet: pet, dec: dec };
+  state.qi = null;
+  showResult();
+}
+
+function titleFor(p){
+  var t = p.t;
+  if (p.cat === '魚・水生'){
+    if (t.puff >= 0.8) return t.large >= 0.5 ? 'まるまる捕食タイプ' : 'ぷくぷく観察係';
+    if (t.shell >= 0.8) return '甲羅のすきまハンター';
+    if (t.glass >= 0.6) return 'ガラス面の清掃担当';
+    return '水槽の静観タイプ';
+  }
+  if (p.cat === '爬虫類・両生類・虫'){
+    if (t.shell >= 0.8) return '甲羅のすきまハンター';
+    if (t.noct >= 0.8) return '夜行性の観察者';
+    return '砂の上の潜伏タイプ';
+  }
+  if (p.cat === '鳥'){
+    if (t.noisy >= 0.8) return '朝の目覚まし係';
+    return '空飛ぶさえずり係';
+  }
+  if (p.cat === '小動物'){
+    if (t.cuddle >= 0.65) return 'ちいさな甘えん坊';
+    return 'もふもふの盾';
+  }
+  if (p.cat === '猫'){
+    if (t.cuddle >= 0.85) return 'ひざの上の王さま';
+    if (t.noct >= 0.8) return '夜ふかしの相棒';
+    return '気ままな住人';
+  }
+  if (p.cat === '犬'){
+    if (t.large >= 0.7) return '抱きごたえ抜群タイプ';
+    if (t.fetch >= 0.9) return 'ボールの相棒';
+    if (t.curl >= 0.8) return 'くるんしっぽの相棒';
+    return '甘やかしマスター';
+  }
+  return 'めずらしもの愛好家';
+}
+
+/* ============================================================
+   5. 画面
+   ============================================================ */
+var SCREENS = ['title','game','result','teach','taught'];
+function showScreen(name){
+  SCREENS.forEach(function(s){ $('screen-' + s).hidden = (s !== name); });
+  document.body.dataset.screen = name;
+  window.scrollTo(0,0);
+}
+
+function setProgress(){
+  var n = Math.min(state.asked.length + 1, state.maxQ);
+  var nn = (n < 10 ? '0' : '') + n;
+  $('q-num').textContent = 'Q' + nn + ' / ' + state.maxQ;
+  var pct = Math.min(100, Math.round((state.asked.length / state.maxQ) * 100));
+  $('pbar-fill').style.width = pct + '%';
+  $('pbar').setAttribute('aria-valuemax', String(state.maxQ));
+  $('pbar').setAttribute('aria-valuenow', String(n));
+}
+
+var remainTimer = null;
+function setRemain(count, prev, animate){
+  var num = $('remain-num');
+  num.textContent = String(count);
+  var delta = $('remain-delta');
+  if (animate && typeof prev === 'number' && prev > count){
+    num.classList.remove('squeeze');
+    void num.offsetWidth;
+    num.classList.add('squeeze');
+    delta.textContent = '-' + (prev - count);
+    delta.classList.remove('show');
+    void delta.offsetWidth;
+    delta.classList.add('show');
+    clearTimeout(remainTimer);
+    remainTimer = setTimeout(function(){ delta.classList.remove('show'); }, 1050);
+  }
+}
+
+function renderQuestion(q){
+  $('q-stage').textContent = state.phase === 'revenge' ? 'リベンジ' : (q.stage === 'life' ? '暮らし・性格' : '見た目・特徴');
+  $('q-text').textContent = q.text;
+  $('btn-back').disabled = state.asked.length === 0;
+  $('btn-back').style.opacity = state.asked.length === 0 ? '0.45' : '1';
+  setProgress();
+}
+
+function startGame(){
+  state.pool = basePool().concat(loadLearnedPets());
+  state.asked = [];
+  state.qi = null;
+  state.maxQ = MAXQ;
+  state.phase = 'main';
+  state.revengeUsed = false;
+  state.revengeTarget = 0;
+  state.eliminated = [];
+  state.guess = null;
+  state.won = false;
+  state.busy = false;
+  resetWeights();
+  bumpStats('plays');
+  showScreen('game');
+  setRemain(state.pool.length, state.pool.length, false);
+  var q = pickQuestion();
+  state.qi = q ? q.id : null;
+  if (q) renderQuestion(q);
+  else doGuess();
+}
+
+var answerTimer = null;
+function onAnswer(x){
+  if (state.busy || !state.qi) return;
+  state.busy = true;
+  var qid = state.qi;
+  var before = aliveCount();
+  applyAnswer(qid, x);
+  var after = aliveCount();
+  state.asked.push({qid:qid, x:x, before:before, after:after});
+  setRemain(after, before, true);
+  setProgress();
+  clearTimeout(answerTimer);
+  answerTimer = setTimeout(function(){
+    state.busy = false;
+    if (shouldGuess()){
+      doGuess();
+    } else {
+      var q = pickQuestion();
+      if (!q){ doGuess(); return; }
+      state.qi = q.id;
+      renderQuestion(q);
+    }
+  }, 520);
+}
+
+function goBack(){
+  if (state.busy || !state.asked.length) return;
+  var popped = state.asked.pop();
+  resetWeights();
+  state.asked.forEach(function(a){ applyAnswer(a.qid, a.x); });
+  state.guess = null;
+  state.won = false;
+  state.qi = popped.qid;
+  var q = QBYID[popped.qid];
+  renderQuestion(q);
+  setRemain(aliveCount(), aliveCount(), false);
+  showScreen('game');
+}
+
+function showResult(){
+  var g = state.guess, p = g.pet;
+  $('res-emoji').textContent = p.emoji;
+  $('res-name').textContent = p.name;
+  var nlen = p.name.length;
+  $('res-name').style.fontSize = nlen > 11 ? '23px' : (nlen > 8 ? '26px' : '30px');
+  $('res-cat').textContent = p.cat + (p.learned ? ' ・ 学習した子' : '');
+  $('res-type').textContent = titleFor(p);
+  $('res-kicker').textContent = state.phase === 'revenge' ? 'リベンジの結果' : 'あなたのペットは';
+  var decQ = g.dec ? QBYID[g.dec.qid] : null;
+  $('res-decisive').textContent = decQ
+    ? '「' + decQ.text + '」→ ' + labelOf(g.dec.x)
+    : '複数の質問から導き出しました';
+  $('res-actions').hidden = false;
+  $('won-banner').hidden = true;
+  $('after-win').hidden = true;
+  $('btn-hit').textContent = '当たり';
+  $('btn-revenge').textContent = state.revengeUsed ? 'ちがう、正解を教える' : 'ちがう、リベンジ';
+  var em = $('res-emoji');
+  em.style.animation = 'none';
+  void em.offsetWidth;
+  em.style.animation = '';
+  showScreen('result');
+}
+
+function onHit(){
+  if (state.won) return;
+  state.won = true;
+  var stats = bumpStats('wins');
+  $('res-actions').hidden = true;
+  $('won-banner').hidden = false;
+  $('after-win').hidden = false;
+  $('win-stats').textContent = '通算　的中 ' + stats.wins + ' / ' + stats.plays + ' プレイ';
+  showToast('的中。当たりです');
+}
+
+function onRevenge(){
+  if (state.revengeUsed){ openTeach(); return; }
+  if (!state.guess) return;
+  state.revengeUsed = true;
+  state.phase = 'revenge';
+  var gid = state.guess.pet.id;
+  state.eliminated.push(gid);
+  var before = aliveCount();
+  var gi = state.guess.idx;
+  if (state.w[gi] > 0) state.w[gi] = 0;
+  var after = aliveCount();
+  if (after === 0){
+    state.w = state.pool.map(function(p, i){ return i === gi ? 0 : (p.learned ? LEARN_PRIOR : 1); });
+    after = aliveCount();
+  }
+  state.maxQ = state.asked.length + REVENGE_Q;
+  state.revengeTarget = state.maxQ;
+  state.guess = null;
+  state.won = false;
+  showScreen('game');
+  setRemain(after, before, true);
+  var q = pickQuestion();
+  state.qi = q ? q.id : null;
+  if (q) renderQuestion(q);
+  else doGuess();
+}
+
+/* ============================================================
+   6. 正解を教える（学習）
+   ============================================================ */
+function openTeach(){
+  state.draft = { feats: {} };
+  $('teach-name').value = '';
+  $('teach-err').hidden = true;
+  var gp = state.guess && state.guess.pet;
+  $('teach-lead').textContent = gp
+    ? 'さっきの予想「' + gp.name + '」は外れでした。うちの子の名前と特徴を教えてください。'
+    : 'うちの子の名前と当てはまる特徴を選んでください。';
+  renderTeachChips();
+  showScreen('teach');
+  window.scrollTo(0,0);
+}
+
+function renderTeachChips(){
+  var catsWrap = $('teach-cats');
+  catsWrap.innerHTML = '';
+  CATS.forEach(function(cat){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (state.draft.cat === cat ? ' on' : '');
+    b.textContent = cat;
+    b.setAttribute('aria-pressed', state.draft.cat === cat ? 'true' : 'false');
+    b.addEventListener('click', function(){
+      state.draft.cat = (state.draft.cat === cat) ? '' : cat;
+      $('teach-err').hidden = true;
+      renderTeachChips();
+    });
+    catsWrap.appendChild(b);
+  });
+  var featsWrap = $('teach-feats');
+  featsWrap.innerHTML = '';
+  FEATS.forEach(function(f){
+    var qid = f[0], label = f[1];
+    var on = !!state.draft.feats[qid];
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (on ? ' on' : '');
+    b.textContent = label;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.addEventListener('click', function(){
+      if (state.draft.feats[qid]) delete state.draft.feats[qid];
+      else state.draft.feats[qid] = true;
+      renderTeachChips();
+    });
+    featsWrap.appendChild(b);
+  });
+}
+
+function saveTeach(){
+  var name = ($('teach-name').value || '').replace(/\s+/g, ' ').trim();
+  var cat = state.draft.cat;
+  if (!name){ showTeachErr('ペットの名前を入力してください。'); $('teach-name').focus(); return; }
+  if (!cat){ showTeachErr('カテゴリを選んでください。'); return; }
+  $('teach-err').hidden = true;
+  var feats = Object.keys(state.draft.feats);
+  var rec = {
+    v: 1,
+    id: 'u_' + Date.now().toString(36) + Math.floor(Math.random() * 46656).toString(36),
+    name: name,
+    cat: cat,
+    emoji: CAT_EMOJI[cat] || '🐾',
+    feats: feats,
+    ts: Date.now()
+  };
+  saveLearned(rec);
+  updateTitleCounts();
+  $('taught-emoji').textContent = rec.emoji;
+  $('taught-msg').textContent = '「' + rec.name + '」をデータベースに追加しました。次回から推理に使われます。';
+  showScreen('taught');
+  showToast('学習しました');
+}
+function showTeachErr(msg){
+  $('teach-err').textContent = msg;
+  $('teach-err').hidden = false;
+}
+
+/* ============================================================
+   7. データベース
+   ============================================================ */
+function updateTitleCounts(){
+  $('fact-total').textContent = String(PET_DEFS.length);
+  $('title-learned-count').textContent = String(loadLearnedRecords().length);
+  $('zukan-all-n').textContent = String(PET_DEFS.length);
+  var tots = document.querySelectorAll('.js-total');
+  for (var ti=0; ti<tots.length; ti++) tots[ti].textContent = String(PET_DEFS.length);
+}
+
+function openZukan(tab){
+  state.zukanTab = tab || 'learned';
+  state.confirmKey = null;
+  renderZukan();
+  $('zukan').hidden = false;
+  document.body.classList.add('no-scroll');
+}
+function closeZukan(){
+  $('zukan').hidden = true;
+  document.body.classList.remove('no-scroll');
+}
+
+function el(tag, cls, text){
+  var e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function renderZukan(){
+  var learned = loadLearnedRecords();
+  var stats = getStats();
+  $('zukan-learned-n').textContent = String(learned.length);
+  $('zukan-all-n').textContent = String(PET_DEFS.length);
+  var segs = document.querySelectorAll('.seg-btn');
+  for (var i=0;i<segs.length;i++){
+    var on = segs[i].getAttribute('data-tab') === state.zukanTab;
+    segs[i].classList.toggle('on', on);
+    segs[i].setAttribute('aria-selected', on ? 'true' : 'false');
+  }
+  var body = $('zukan-body'); body.innerHTML = '';
+  var foot = $('zukan-foot'); foot.innerHTML = '';
+
+  if (state.zukanTab === 'learned'){
+    if (!learned.length){
+      body.appendChild(el('p', 'zukan-empty', 'まだ学習した子はいません。予想が外れたときに「正解を教える」から登録できます。'));
+    } else {
+      var list = el('div', 'learned-list');
+      learned.forEach(function(rec){
+        var card = el('div', 'learned-card');
+        card.appendChild(el('div', 'learned-emoji', rec.emoji || CAT_EMOJI[rec.cat] || '🐾'));
+        var info = el('div', 'learned-info');
+        info.appendChild(el('strong', '', rec.name));
+        info.appendChild(el('span', 'learned-cat', rec.cat));
+        if (rec.feats && rec.feats.length){
+          var fl = el('div', 'learned-feats');
+          rec.feats.slice(0, 8).forEach(function(q){
+            fl.appendChild(el('span', 'mini-chip', QBYID[q] ? QBYID[q].short : q));
+          });
+          info.appendChild(fl);
+        }
+        card.appendChild(info);
+        var key = 'rec:' + rec.name;
+        var del = el('button', 'btn tiny danger', state.confirmKey === key ? '確認：削除' : '削除');
+        del.type = 'button';
+        del.addEventListener('click', function(){
+          if (state.confirmKey === key){
+            removeLearned(rec);
+            state.confirmKey = null;
+            renderZukan();
+            updateTitleCounts();
+            showToast('「' + rec.name + '」を削除しました');
+          } else {
+            state.confirmKey = key;
+            renderZukan();
+          }
+        });
+        card.appendChild(del);
+        list.appendChild(card);
+      });
+      body.appendChild(list);
+    }
+    foot.appendChild(el('p', 'zukan-stats', 'プレイ ' + stats.plays + '回 ・ 的中 ' + stats.wins + '回'));
+    if (learned.length){
+      var rb = el('button', 'btn btn-ghost btn-sm', state.confirmKey === '__all__' ? '本当にすべて削除しますか？' : '学習リストをすべてリセット');
+      rb.type = 'button';
+      rb.addEventListener('click', function(){
+        if (state.confirmKey === '__all__'){
+          learned.forEach(removeLearned);
+          state.confirmKey = null;
+          renderZukan();
+          updateTitleCounts();
+          showToast('学習リストをすべて削除しました');
+        } else {
+          state.confirmKey = '__all__';
+          renderZukan();
+        }
+      });
+      foot.appendChild(rb);
+    }
+  } else {
+    var wrap = el('div', 'zukan-all');
+    CATS.forEach(function(cat){
+      var pets = PET_DEFS.filter(function(p){ return p.cat === cat; });
+      wrap.appendChild(el('h3', 'zukan-cat-h', cat + '（' + pets.length + '）'));
+      var grid = el('div', 'zukan-grid');
+      pets.forEach(function(p){
+        var tile = el('div', 'zukan-tile');
+        tile.appendChild(el('span', 'zt-emoji', p.emoji));
+        tile.appendChild(el('span', 'zt-name', p.name));
+        grid.appendChild(tile);
+      });
+      wrap.appendChild(grid);
+    });
+    body.appendChild(wrap);
+    foot.appendChild(el('p', 'zukan-stats', '学習 ' + learned.length + '件 ・ 収録 ' + PET_DEFS.length + '種'));
+  }
+}
+
+/* ============================================================
+   8. シェア（Canvas画像・Xシェア文）
+   ============================================================ */
+var CARD_FONT = '"Pretendard","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Noto Sans CJK JP","Yu Gothic UI","IPAGothic",sans-serif';
+var MONO_FONT = '"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace';
+var EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+
+function roundRect(g, x, y, w, h, r){
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.arcTo(x + w, y, x + w, y + h, r);
+  g.arcTo(x + w, y + h, x, y + h, r);
+  g.arcTo(x, y + h, x, y, r);
+  g.arcTo(x, y, x + w, y, r);
+  g.closePath();
+}
+function fitFont(g, text, maxW, startPx, weight, family){
+  var fam = family || CARD_FONT;
+  var px = startPx;
+  while (px > 18){
+    g.font = weight + ' ' + px + 'px ' + fam;
+    if (g.measureText(text).width <= maxW) break;
+    px -= 2;
+  }
+  return px;
+}
+function wrapText(g, text, maxW){
+  var lines = [], cur = '';
+  for (var i=0; i<text.length; i++){
+    var ch = text.charAt(i);
+    var test = cur + ch;
+    if (cur && g.measureText(test).width > maxW){
+      lines.push(cur); cur = ch;
+    } else {
+      cur = test;
+    }
+  }
+  if (cur) lines.push(cur);
+  return lines;
+}
+function decisiveLine(){
+  var g = state.guess;
+  if (!g || !g.dec) return '';
+  var q = QBYID[g.dec.qid];
+  return '「' + q.text + '」→ ' + labelOf(g.dec.x);
+}
+function renderShareCanvas(pet, title, decisive){
+  var W = 1080, H = 1350;
+  var c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  var g = c.getContext('2d');
+
+  g.fillStyle = '#F4F5F7';
+  g.fillRect(0, 0, W, H);
+
+  roundRect(g, 48, 48, W - 96, H - 96, 44);
+  g.fillStyle = '#FFFFFF'; g.fill();
+  g.lineWidth = 3; g.strokeStyle = '#E2E5EB'; g.stroke();
+
+  var L = 108, R = W - 108, CW = R - L;
+
+  /* header */
+  g.textBaseline = 'alphabetic';
+  g.textAlign = 'left';
+  g.fillStyle = '#0F172A';
+  g.font = '800 34px ' + CARD_FONT;
+  g.fillText('あなたのペット、当てます', L, 152);
+
+  var qn = (state.asked && state.asked.length) ? state.asked.length : 14;
+  var mq = state.maxQ || 14;
+  g.textAlign = 'right';
+  g.fillStyle = '#5A6577';
+  g.font = '700 24px ' + CARD_FONT;
+  g.fillText('問数', R, 112);
+  g.fillStyle = '#1D4ED8';
+  g.font = '700 36px ' + MONO_FONT;
+  g.fillText('Q' + (qn < 10 ? '0' : '') + qn + ' / ' + mq, R, 154);
+
+  g.strokeStyle = '#E2E5EB'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(L, 194); g.lineTo(R, 194); g.stroke();
+
+  /* emoji portrait */
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = '216px ' + EMOJI_FONT;
+  g.fillText(pet.emoji, W / 2, 392);
+
+  /* name */
+  g.textBaseline = 'alphabetic';
+  var npx = fitFont(g, pet.name, CW - 20, 104, '800');
+  g.fillStyle = '#0F172A';
+  g.font = '800 ' + npx + 'px ' + CARD_FONT;
+  g.fillText(pet.name, W / 2, 622);
+
+  /* category */
+  g.fillStyle = '#5A6577';
+  g.font = '600 32px ' + CARD_FONT;
+  g.fillText(pet.cat, W / 2, 678);
+
+  /* spec table: 飼い方タイプ / 決め手 */
+  g.strokeStyle = '#E2E5EB'; g.lineWidth = 3;
+  g.beginPath(); g.moveTo(L, 734); g.lineTo(R, 734); g.stroke();
+
+  g.textAlign = 'left';
+  g.fillStyle = '#5A6577';
+  g.font = '700 28px ' + CARD_FONT;
+  g.fillText('飼い方タイプ', L, 792);
+
+  g.textAlign = 'right';
+  var tpx = fitFont(g, title, CW - 240, 54, '800');
+  g.fillStyle = '#0F172A';
+  g.font = '800 ' + tpx + 'px ' + CARD_FONT;
+  g.fillText(title, R, 794);
+
+  g.beginPath(); g.moveTo(L, 830); g.lineTo(R, 830); g.stroke();
+
+  g.textAlign = 'left';
+  g.fillStyle = '#5A6577';
+  g.font = '700 28px ' + CARD_FONT;
+  g.fillText('決め手', L, 886);
+
+  if (decisive){
+    var dpx = 34;
+    g.font = '600 ' + dpx + 'px ' + CARD_FONT;
+    var lines = wrapText(g, decisive, CW);
+    while (lines.length > 2 && dpx > 24){
+      dpx -= 2;
+      g.font = '600 ' + dpx + 'px ' + CARD_FONT;
+      lines = wrapText(g, decisive, CW);
+    }
+    g.fillStyle = '#0F172A';
+    var ly = 944;
+    for (var li=0; li<lines.length; li++) g.fillText(lines[li], L, ly + li * (dpx + 14));
+    var bottomY = ly + (lines.length - 1) * (dpx + 14) + 42;
+    g.beginPath(); g.moveTo(L, bottomY); g.lineTo(R, bottomY); g.stroke();
+  }
+
+  /* footer */
+  g.textAlign = 'center';
+  g.fillStyle = '#1D4ED8';
+  g.font = '800 46px ' + CARD_FONT;
+  g.fillText('#あなたのペット当てます', W / 2, 1162);
+
+  g.fillStyle = '#5A6577';
+  g.font = '600 26px ' + CARD_FONT;
+  g.fillText('全' + PET_DEFS.length + '種から推理 ・ 最大14問', W / 2, 1218);
+
+  return c;
+}
+
+function saveImage(){
+  var g = state.guess;
+  if (!g) return;
+  var pet = g.pet;
+  var canvas = renderShareCanvas(pet, titleFor(pet), decisiveLine());
+  canvas.toBlob(function(blob){
+    if (!blob){ showToast('画像を保存できませんでした'); return; }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'pet-guess_' + pet.name.replace(/[\\\/:*?"<>|]/g, '') + '.png';
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function(){ a.remove(); URL.revokeObjectURL(url); }, 4000);
+    showToast('画像を保存しました');
+  }, 'image/png');
+}
+
+var SHARE_URL = 'https://ringo-games.github.io/pet-guess/';
+function shareText(){
+  var g = state.guess;
+  if (!g) return '';
+  var pet = g.pet;
+  return '「あなたのペット、当てます」で遊んだら、うちの子は「' + pet.name + '」と診断されました。\n飼い方タイプは「' + titleFor(pet) + '」。\n#あなたのペット当てます\n' + SHARE_URL;
+}
+
+function copyShareText(){
+  var text = shareText();
+  if (!text) return;
+  openShareSheet(text);
+  tryCopyShareText(text);
+}
+function openShareSheet(text){
+  $('share-sheet').hidden = false;
+  document.body.classList.add('no-scroll');
+  var ta = $('share-text');
+  ta.value = text;
+  ta.style.height = 'auto';
+  try { ta.style.height = Math.min(ta.scrollHeight + 4, 280) + 'px'; } catch(e){}
+  $('share-help').textContent = 'この文をコピーして、X に貼り付けてください。';
+}
+function closeShareSheet(){
+  $('share-sheet').hidden = true;
+  if ($('zukan').hidden) document.body.classList.remove('no-scroll');
+}
+function copyShareState(ok){
+  $('share-help').textContent = ok
+    ? 'コピーしました。X に貼り付けてください。'
+    : '上の文を長押しして「コピー」を選んでください。';
+  if (ok) showToast('コピーしました。X に貼り付けてください');
+}
+/* クリップボードAPIが使えない画面（iOS/Androidのアプリ内）向けに、textarea選択＋execCommandも試す */
+function fallbackCopyText(text){
+  try {
+    var ta = $('share-text');
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = document.execCommand('copy');
+    if (!ok){ try { ta.blur(); } catch(e){} }
+    return !!ok;
+  } catch(e){ return false; }
+}
+/* クリップボードAPIはミニアプリの画面で使えない（iOSは拒否・Androidは未実装）ため、
+   textareaを選択して execCommand('copy') を試し、ダメでも文面を表示して長押しでコピーしてもらう */
+function tryCopyShareText(text){
+  copyShareState(fallbackCopyText(text));
+}
+
+/* ============================================================
+   9. トースト・イベント
+   ============================================================ */
+var toastTimer = null;
+function showToast(msg){
+  var t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, 2200);
+}
+
+function on(id, fn){
+  var e = $(id);
+  if (e) e.addEventListener('click', fn);
+}
+
+on('btn-start', function(){ startGame(); });
+on('btn-open-zukan', function(){ openZukan('learned'); });
+on('btn-back', function(){ goBack(); });
+on('btn-quit', function(){ showScreen('title'); updateTitleCounts(); });
+on('btn-hit', function(){ onHit(); });
+on('btn-revenge', function(){ onRevenge(); });
+on('btn-teach', function(){ openTeach(); });
+on('btn-save', function(){ saveImage(); });
+on('btn-copy', function(){ copyShareText(); });
+on('btn-again', function(){ startGame(); });
+on('btn-zukan-win', function(){ openZukan('learned'); });
+on('btn-teach-cancel', function(){
+  if (state.guess) showResult(); else { showScreen('title'); updateTitleCounts(); }
+});
+on('btn-teach-save', function(){ saveTeach(); });
+on('btn-taught-again', function(){ startGame(); });
+on('btn-taught-zukan', function(){ openZukan('learned'); });
+on('zukan-close', function(){ closeZukan(); });
+on('share-close', function(){ closeShareSheet(); });
+on('share-retry-copy', function(){ tryCopyShareText(shareText()); });
+$('share-sheet').addEventListener('click', function(ev){
+  if (ev.target === $('share-sheet')) closeShareSheet();
+});
+
+$('zukan').addEventListener('click', function(ev){
+  if (ev.target === $('zukan')) closeZukan();
+});
+var segBtns = document.querySelectorAll('.seg-btn');
+for (var si=0; si<segBtns.length; si++){
+  segBtns[si].addEventListener('click', function(ev){
+    state.zukanTab = ev.currentTarget.getAttribute('data-tab');
+    state.confirmKey = null;
+    renderZukan();
+  });
+}
+$('answers').addEventListener('click', function(ev){
+  var btn = ev.target.closest ? ev.target.closest('.ans') : null;
+  if (!btn) return;
+  onAnswer(parseFloat(btn.getAttribute('data-x')));
+});
+$('teach-name').addEventListener('input', function(){ $('teach-err').hidden = true; });
+$('teach-name').addEventListener('keydown', function(ev){
+  if (ev.key === 'Enter'){ ev.preventDefault(); $('teach-name').blur(); }
+});
+
+/* 初期表示（読み込み時は保存を書き換えない） */
+updateTitleCounts();
+showScreen('title');
+
+/* 検証用フック（読み取り・テスト用。ユーザー操作は変えない） */
+window.PG = {
+  state: state, QDEF: QDEF, QBYID: QBYID, PET_DEFS: PET_DEFS, CAT_DEF: CAT_DEF, CATS: CATS,
+  aliveCount: aliveCount, topShare: topShare, pickQuestion: pickQuestion, applyAnswer: applyAnswer,
+  shouldGuess: shouldGuess, doGuess: doGuess, decisiveFor: decisiveFor, startGame: startGame, onAnswer: onAnswer,
+  goBack: goBack, onRevenge: onRevenge, onHit: onHit, openTeach: openTeach, saveTeach: saveTeach,
+  loadLearnedRecords: loadLearnedRecords, loadLearnedPets: loadLearnedPets, removeLearned: removeLearned,
+  renderShareCanvas: renderShareCanvas, decisiveLine: decisiveLine, shareText: shareText,
+  titleFor: titleFor, basePool: basePool, slugFor: slugFor, LS_LEARN: LS_LEARN, LS_STATS: LS_STATS,
+  showScreen: showScreen
+};
+
+})();
+</script>
+</body>
+</html>
