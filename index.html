@@ -210,6 +210,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
 .share-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
 .share-row .btn{font-size:13px;padding:8px 8px;white-space:nowrap}
 .share-note{margin:10px 0 0;font-size:12px;color:var(--muted);font-weight:600}
+/* OFUSE support link (subtle) */
+.ofuse-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;align-self:center;min-height:44px;margin-top:14px;padding:8px 16px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-decoration:none;border:1px dashed var(--line-2);border-radius:999px;background:#fff;transition:color .15s ease,border-color .15s ease,background-color .15s ease;touch-action:manipulation}
+.ofuse-link:active{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
 .after-win{display:flex;flex-direction:column;gap:10px;margin-top:16px}
 .win-stats{margin:2px 0 2px;font-size:13px;font-weight:700;color:var(--muted)}
 
@@ -345,6 +348,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
       <button id="btn-open-zukan" class="btn btn-secondary" type="button">データベース <span class="count-pill" id="title-learned-count">0</span></button>
       <p class="title-note">外れても大丈夫。正解を教えると、次回の推理に反映されます。</p>
     </div>
+
+    <a class="ofuse-link" href="https://ofuse.me/b8cfc217" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☕</span>OFUSEで応援する</a>
   </section>
 
   <!-- ===== 質問 ===== -->
@@ -423,6 +428,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline
         <button id="btn-copy" class="btn btn-ghost btn-sm" type="button">Xシェア文をコピー</button>
       </div>
       <p class="share-note">#あなたのペット当てます</p>
+      <a class="ofuse-link" href="https://ofuse.me/b8cfc217" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☕</span>OFUSEで応援する</a>
     </div>
   </section>
 
